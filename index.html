@@ -1143,5 +1143,40 @@ document.addEventListener('DOMContentLoaded',()=>{
   window.speak = play;
 })();
 </script>
+
+<script id="aprueba-chino-audio-mp3-v1">
+// Audios grabados (voz china nativa de VoiceStudio) para los temas 5 y 6.
+// Si un texto tiene MP3 en audio/manifest.json, suena el MP3; si no, se usa la voz del navegador de antes.
+(() => {
+  "use strict";
+  const systemSpeak = window.speak;
+  let files = {};
+  fetch("audio/manifest.json", { cache: "no-cache" })
+    .then(r => (r.ok ? r.json() : {}))
+    .then(data => { files = data || {}; })
+    .catch(() => {});
+
+  let current = null;
+  function stopMp3() {
+    if (current) { current.onended = null; current.pause(); current = null; }
+  }
+
+  window.speak = function (text, times = 1, useSystemVoice = false) {
+    stopMp3();
+    const key = typeof text === "string" ? text.trim() : "";
+    const file = files[key];
+    if (!file || useSystemVoice) return systemSpeak(text, times, useSystemVoice);
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    let left = Math.max(1, Math.min(10, Math.floor(Number(times)) || 1));
+    const audio = new Audio("audio/" + file);
+    current = audio;
+    audio.onended = () => {
+      left -= 1;
+      if (left > 0 && current === audio) { audio.currentTime = 0; audio.play().catch(() => {}); }
+    };
+    audio.play().catch(() => { if (current === audio) { current = null; systemSpeak(text, times); } });
+  };
+})();
+</script>
 </body>
 </html>
