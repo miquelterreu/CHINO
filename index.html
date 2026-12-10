@@ -91,6 +91,13 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   padding: 13px 14px; margin: 8px 0 12px; outline: none;
 }
 .search:focus, .text-input:focus { border-color: var(--blue); }
+.oral-fill { background: rgba(255,214,107,.18); color: var(--gold); border-radius: 5px; padding: 0 3px; }
+.oral-line { padding: 12px; margin-top: 9px; background: #111116; border-left: 3px solid var(--blue); border-radius: 8px; cursor: pointer; }
+.oral-line .zh { font-size: 20px; font-weight: 700; }
+.oral-line .py { color: var(--blue); font-size: 13px; margin-top: 3px; }
+.oral-line .es { color: var(--muted); font-size: 13px; margin-top: 3px; }
+.oral-line.hide-zh .zh, .oral-line.hide-zh .py { filter: blur(7px); }
+.oral-badge { display: inline-block; background: var(--green); color: #0b1a10; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 2px 9px; margin-left: 8px; vertical-align: middle; }
 .notes-heading { color: var(--gold); font-size: 18px; margin: 26px 0 10px; }
 .switch-row, .mode-row { display: flex; gap: 6px; padding: 5px; background: #111116; border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; margin-bottom: 12px; }
 .mode-btn { white-space: nowrap; flex: 1; padding: 8px 11px; border-radius: 9px; color: var(--muted); font-size: 12px; font-weight: 750; }
@@ -243,6 +250,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
       <button class="nav-btn" data-section="dictado" id="nav-dictado" type="button" onclick="navigate('dictado',this)"><span class="nav-icon">👂</span> Dictado</button>
       <button class="nav-btn" data-section="stories" type="button" onclick="navigate('stories',this)"><span class="nav-icon">📚</span> Diálogos e historias</button>
       <button class="nav-btn" data-section="gram" type="button" onclick="navigate('gram',this)"><span class="nav-icon">📝</span> Apuntes de gramática</button>
+      <button class="nav-btn" data-section="oral" type="button" onclick="navigate('oral',this)"><span class="nav-icon">🎤</span> Examen oral (tema 6)</button>
     </nav>
     <div class="sidebar-note">Tu progreso se guarda en este dispositivo. Para no perderlo, evita borrar los datos del navegador.</div>
   </aside>
@@ -370,6 +378,14 @@ button:disabled { opacity: .45; cursor: not-allowed; }
     <section class="section" id="sec-gram">
       <div class="section-heading"><div><h2>📝 Apuntes de gramática</h2><p>Reglas resumidas con ejemplos de los temas seleccionados.</p></div></div>
       <div id="gram-content-box"></div>
+    </section>
+
+    <section class="section" id="sec-oral">
+      <div class="card"><div class="kicker">Prueba oral · Tema 6</div><p class="muted small" style="margin:6px 0 0">En el examen eliges <strong>uno</strong> de los 3 temas. Las palabras <mark class="oral-fill">resaltadas</mark> son las que rellenas tú; el resto es la plantilla del examen. Pulsa una frase para escucharla.</p></div>
+      <div class="switch-row" id="oral-modes" style="margin:14px 0">
+        <button class="mode-btn active" type="button" onclick="setOralMode('all',this)">Todo</button><button class="mode-btn" type="button" onclick="setOralMode('nopy',this)">Sin pinyin</button><button class="mode-btn" type="button" onclick="setOralMode('es',this)">Memorizar (solo español)</button>
+      </div>
+      <div id="oral-box"></div>
     </section>
 
     <section class="section" id="sec-practice-runner">
@@ -795,9 +811,9 @@ function navigate(id,button){
   document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===`sec-${id}`));
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b===button));
   if(!button){const nav=document.querySelector(`.nav-btn[data-section="${id}"]`);if(nav)nav.classList.add('active');}
-  const labels={home:['Inicio y progreso','Organiza tu estudio y comprueba qué necesitas repasar.'],dict:['Diccionario','Busca palabras y escucha frases de ejemplo.'],flash:['Flashcards','Recuerda activamente el vocabulario.'],checker:['Entrenador de gramática','Practica estructuras del tema 6.'], 'exam-hub':['Modelos de examen','Practica los modelos de examen del tema 5.'],dictado:['Dictado','Escucha, escribe y comprueba.'],stories:['Diálogos e historias','Lee y escucha las conversaciones de cada tema.'],gram:['Apuntes de gramática','Repasa las estructuras importantes.'],'practice-runner':['Práctica de examen','Responde y revisa tu resultado.']};
+  const labels={home:['Inicio y progreso','Organiza tu estudio y comprueba qué necesitas repasar.'],oral:['Examen oral (tema 6)','Frases para memorizar la prueba oral.'],dict:['Diccionario','Busca palabras y escucha frases de ejemplo.'],flash:['Flashcards','Recuerda activamente el vocabulario.'],checker:['Entrenador de gramática','Practica estructuras del tema 6.'], 'exam-hub':['Modelos de examen','Practica los modelos de examen del tema 5.'],dictado:['Dictado','Escucha, escribe y comprueba.'],stories:['Diálogos e historias','Lee y escucha las conversaciones de cada tema.'],gram:['Apuntes de gramática','Repasa las estructuras importantes.'],'practice-runner':['Práctica de examen','Responde y revisa tu resultado.']};
   document.getElementById('page-title').textContent=labels[id][0];document.getElementById('page-subtitle').textContent=labels[id][1];
-  if(id==='dict')renderDictionary(); if(id==='flash'&&!flashDeck.length)initFlashDeck(); if(id==='stories')renderStories(); if(id==='gram')renderGrammar(); if(id==='dictado'&&!dictationList.length)startDictation();
+  if(id==='dict')renderDictionary(); if(id==='flash'&&!flashDeck.length)initFlashDeck(); if(id==='stories')renderStories(); if(id==='gram')renderGrammar(); if(id==='oral')renderOral(); if(id==='dictado'&&!dictationList.length)startDictation();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function navigateById(id){navigate(id,null);}
@@ -951,6 +967,34 @@ function renderGrammar(){
     grammarCard('22. 回来 (huí lai) frente a 回去 (huí qu)','回来 = volver aquí (hacia donde está quien habla). 回去 = volver allí (alejándose). Con 以后: acción + 以后, + 要 + 回来 para decir lo que harás después.',[
       {zh:'你什么时候回去？',py:'Nǐ shénme shíhou huí qu?',es:'¿Cuándo vuelves allí?'},{zh:'我跟李友见面以后，我要回来。',py:'Wǒ gēn Lǐ Yǒu jiàn miàn yǐhòu, wǒ yào huí lai.',es:'Después de quedar con Li You, volveré aquí.'}]);
   }
+}
+
+// Prueba oral del tema 6: 【】 marca lo que rellenas tú
+const ORAL_TEMA6 = [
+ {title:'1) Una llamada que vas a hacer',best:true,task:'Habla sobre una llamada que vas a hacer: cuándo, a quién, por qué llamarás…',lines:[
+  {zh:'今天【下午】我在【家】，我要给【王朋】打电话。',py:'Jīntiān 【xiàwǔ】 wǒ zài 【jiā】, wǒ yào gěi 【Wáng Péng】 dǎ diànhuà.',es:'Hoy por la tarde estoy en casa y voy a llamar a Wang Peng.'},
+  {zh:'要是【王朋】下个【星期】有时间，我想【跟他喝咖啡】。',py:'Yàoshi 【Wáng Péng】 xià ge 【xīngqī】 yǒu shíjiān, wǒ xiǎng 【gēn tā hē kāfēi】.',es:'Si Wang Peng tiene tiempo la semana que viene, quiero tomar un café con él.'}]},
+ {title:'2) Una reunión que vas a tener',task:'Habla sobre una reunión: cuándo, con quién, de qué vais a hablar…',lines:[
+  {zh:'【明天】我要和【常老师】开会。',py:'【Míngtiān】 wǒ yào hé 【Cháng lǎoshī】 kāi huì.',es:'Mañana tengo una reunión con la profesora Chang.'},
+  {zh:'我们【下午四点】见面。',py:'Wǒmen 【xiàwǔ sì diǎn】 jiàn miàn.',es:'Quedamos a las cuatro de la tarde.'},
+  {zh:'我得到【学校】去。',py:'Wǒ děi dào 【xuéxiào】 qù.',es:'Tengo que ir a la escuela.'},
+  {zh:'我要【问她几个问题】。',py:'Wǒ yào 【wèn tā jǐ ge wèntí】.',es:'Quiero hacerle unas cuantas preguntas.'}]},
+ {title:'3) Invitar a un/a amigo/a',task:'Vas a invitar a un/a amigo/a: cuándo, a quién, qué vais a hacer…',lines:[
+  {zh:'下个星期六【李友】有空儿，我要请她去【我家】。',py:'Xià ge xīngqīliù 【Lǐ Yǒu】 yǒu kòngr, wǒ yào qǐng tā qù 【wǒ jiā】.',es:'El sábado que viene Li You tiene tiempo libre y la voy a invitar a mi casa.'},
+  {zh:'王朋得帮我【准备一下】。',py:'Wáng Péng děi bāng wǒ 【zhǔnbèi yí xià】.',es:'Wang Peng me tiene que ayudar a prepararlo.'},
+  {zh:'【四点】以后我请她【喝茶】。',py:'【Sì diǎn】 yǐhòu wǒ qǐng tā 【hē chá】.',es:'Después de las cuatro la invito a un té.'}]}
+];
+let oralMode='all';
+function oralPlain(s){return String(s).replace(/[【】]/g,'');}
+function oralMark(s){return escapeHTML(s).replace(/【/g,'<mark class="oral-fill">').replace(/】/g,'</mark>');}
+function oralText(t){return ORAL_TEMA6[t].lines.map(l=>oralPlain(l.zh)).join('');}
+function setOralMode(mode,btn){oralMode=mode;document.querySelectorAll('#oral-modes .mode-btn').forEach(b=>b.classList.toggle('active',b===btn));renderOral();}
+function playOralLine(t,i){speak(oralPlain(ORAL_TEMA6[t].lines[i].zh));}
+function playOralAll(t){speak(oralText(t));}
+function oralLineClick(el,t,i){if(el.classList.contains('hide-zh')){el.classList.remove('hide-zh');}playOralLine(t,i);}
+function renderOral(){
+  const box=document.getElementById('oral-box');if(!box)return;
+  box.innerHTML=ORAL_TEMA6.map((topic,t)=>`<article class="story-card"><h3 class="story-title">${escapeHTML(topic.title)}${topic.best?'<span class="oral-badge">La más fácil</span>':''}</h3><p class="muted small">${escapeHTML(topic.task)}</p><div class="action-row" style="margin:0 0 4px"><button class="small-btn" type="button" onclick="playOralAll(${t})">▶ Escuchar todo</button></div>${topic.lines.map((l,i)=>`<div class="oral-line${oralMode==='es'?' hide-zh':''}" role="button" tabindex="0" onclick="oralLineClick(this,${t},${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();oralLineClick(this,${t},${i})}"><div class="zh" lang="zh-Hans">${oralMark(l.zh)}</div>${oralMode==='nopy'?'':`<div class="py">${oralMark(l.py)}</div>`}<div class="es">${escapeHTML(l.es)} · 🔊</div></div>`).join('')}${oralMode==='es'?'<p class="muted small" style="margin-top:8px">Di la frase en chino en voz alta y luego pulsa para comprobarla.</p>':''}</article>`).join('');
 }
 
 function checkUserSentence(){
