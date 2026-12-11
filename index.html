@@ -3,27 +3,34 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101014">
+<meta name="theme-color" content="#F6F7F2">
 <meta name="description" content="Aplicación de estudio de chino con vocabulario, diálogos, gramática, dictados y simulacros de Integrated Chinese, temas 1 a 6.">
 <title>¡Aprueba Chino! · Integrated Chinese · Temas 1 a 6</title>
 <style>
 :root {
-  color-scheme: dark;
-  --bg: #101014;
-  --panel: #19191f;
-  --panel-2: #202027;
-  --sidebar: #141419;
-  --line: #30303a;
-  --text: #f6f6f8;
-  --muted: #aaaab5;
-  --red: #ff5147;
-  --red-soft: rgba(255,81,71,.13);
-  --blue: #72d5ff;
-  --green: #45d483;
-  --gold: #ffd66b;
-  --yellow-soft: rgba(255,214,107,.12);
+  color-scheme: light;
+  /* Paleta Aprueba Chino */
+  --bg: #F6F7F2;          /* marfil */
+  --panel: #FFFFFF;       /* superficies y tarjetas */
+  --panel-2: #FBFCF8;
+  --sunken: #F0F3EC;
+  --sidebar: #FCFDF9;
+  --line: #E3E8DF;
+  --text: #172E29;
+  --muted: #66766D;
+  --red: #17694F;         /* jade: color principal (antes rojo) */
+  --red-soft: #E6F1E8;
+  --accent-text: #135A42;
+  --forest: #173F32;      /* verde bosque: destacados */
+  --blue: #23735B;        /* pinyin */
+  --green: #17694F;
+  --danger: #B4442F;      /* errores */
+  --danger-soft: #F8E7E2;
+  --gold: #E5A84E;        /* logros y destacados */
+  --gold-text: #8A5A12;
+  --yellow-soft: #FBF0DC;
   --radius: 16px;
-  --shadow: 0 14px 34px rgba(0,0,0,.2);
+  --shadow: 0 1px 2px rgba(23,46,41,.04), 0 8px 24px -14px rgba(23,46,41,.14);
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -34,7 +41,7 @@ body {
 }
 button, input { font: inherit; }
 button { cursor: pointer; }
-button:focus-visible, input:focus-visible { outline: 3px solid rgba(114,213,255,.75); outline-offset: 2px; }
+button:focus-visible, input:focus-visible { outline: 3px solid rgba(229,168,78,.7); outline-offset: 2px; }
 button:disabled { opacity: .45; cursor: not-allowed; }
 .app-shell { min-height: 100vh; display: grid; grid-template-columns: 280px minmax(0,1fr); }
 .sidebar {
@@ -43,7 +50,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 }
 .brand { text-align: center; padding: 4px 8px 14px; }
 .brand-title { color: var(--red); font-size: 23px; font-weight: 900; letter-spacing: -.7px; }
-.brand-subtitle { color: var(--gold); font-size: 10px; font-weight: 800; letter-spacing: 1.1px; margin-top: 3px; }
+.brand-subtitle { color: var(--gold-text); font-size: 10px; font-weight: 800; letter-spacing: 1.1px; margin-top: 3px; }
 .theme-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding: 5px; border: 1px solid var(--line); background: var(--panel); border-radius: 12px; margin: 0 0 10px; }
 .theme-btn, .nav-btn, .small-btn, .mode-btn, .option-btn, .action-btn {
   border: 1px solid var(--line); border-radius: 11px; background: var(--panel); color: var(--text); transition: background .16s,border-color .16s,transform .16s;
@@ -52,14 +59,14 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .theme-btn.active { background: var(--red); border-color: var(--red); color: white; }
 .nav-list { display: grid; gap: 7px; }
 .nav-btn { display: flex; align-items: center; gap: 11px; text-align: left; width: 100%; padding: 11px 13px; font-weight: 650; font-size: 13px; }
-.nav-btn:hover, .nav-btn.active { border-color: var(--red); background: var(--red-soft); color: #ff827b; }
+.nav-btn:hover, .nav-btn.active { border-color: transparent; background: var(--red-soft); color: var(--accent-text); }
 .nav-btn .nav-icon { width: 23px; text-align: center; font-size: 18px; }
 .sidebar-note { margin-top: auto; padding: 12px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); font-size: 11px; }
 .main { width: 100%; max-width: 1100px; margin: 0 auto; padding: 28px clamp(16px,3vw,38px) 60px; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
 .topbar h1 { font-size: clamp(21px,3vw,29px); margin: 0; letter-spacing: -.5px; }
 .topbar p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
-.topbar-chip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 7px 12px; color: var(--gold); font-weight: 750; font-size: 12px; white-space: nowrap; }
+.topbar-chip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 7px 12px; color: var(--gold-text); font-weight: 750; font-size: 12px; white-space: nowrap; }
 .section { display: none; animation: appear .18s ease-out; }
 .section.active { display: block; }
 @keyframes appear { from { opacity: .65; transform: translateY(3px); } to { opacity: 1; transform: none; } }
@@ -69,20 +76,19 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .card h3 { font-size: 15px; }
 .muted { color: var(--muted); }
 .small { font-size: 12px; }
-.kicker { color: var(--gold); font-size: 10px; letter-spacing: 1px; font-weight: 850; text-transform: uppercase; }
+.kicker { color: var(--gold-text); font-size: 10px; letter-spacing: 1px; font-weight: 850; text-transform: uppercase; }
 .welcome {
-  background: radial-gradient(circle at 90% 10%, rgba(255,81,71,.18), transparent 36%), var(--panel);
-  border-color: rgba(255,81,71,.35); padding: 24px;
+  background: var(--forest); border-color: var(--forest); padding: 24px;
 }
-.welcome h2 { color: var(--red); font-size: 24px; margin: 4px 0 8px; }
-.welcome p { color: var(--muted); max-width: 720px; margin: 0; font-size: 14px; }
+.welcome h2 { color: #FFFFFF; font-size: 24px; margin: 4px 0 8px; }
+.welcome p { color: #C4D9CE; max-width: 720px; margin: 0; font-size: 14px; }
 .grid-2 { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
 .stat { background: var(--panel-2); border: 1px solid var(--line); border-radius: 13px; padding: 14px; }
 .stat strong { display: block; font-size: 25px; line-height: 1.2; }
 .stat span { display: block; color: var(--muted); font-size: 11px; margin-top: 4px; }
-.progress-track { height: 9px; background: #303039; border-radius: 99px; overflow: hidden; }
-.progress-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg,var(--red),#ff9a61); width: 0; transition: width .25s; }
+.progress-track { height: 9px; background: #E8ECE4; border-radius: 99px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: inherit; background: var(--red); width: 0; transition: width .25s; }
 .section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 14px; }
 .section-heading h2 { margin: 0; font-size: 21px; }
 .section-heading p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
@@ -91,35 +97,35 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   padding: 13px 14px; margin: 8px 0 12px; outline: none;
 }
 .search:focus, .text-input:focus { border-color: var(--blue); }
-.oral-fill { background: rgba(255,214,107,.18); color: var(--gold); border-radius: 5px; padding: 0 3px; }
-.oral-line { padding: 12px; margin-top: 9px; background: #111116; border-left: 3px solid var(--blue); border-radius: 8px; cursor: pointer; }
+.oral-fill { background: #F6E8C8; color: #5E4316; border-radius: 5px; padding: 0 3px; }
+.oral-line { padding: 12px; margin-top: 9px; background: var(--sunken); border-left: 3px solid var(--red); border-radius: 8px; cursor: pointer; }
 .oral-line .zh { font-size: 20px; font-weight: 700; }
 .oral-line .py { color: var(--blue); font-size: 13px; margin-top: 3px; }
 .oral-line .py.py-only { font-size: 22px; font-weight: 600; display: inline; }
 .oral-line .es { color: var(--muted); font-size: 13px; margin-top: 3px; }
 .oral-line.hide-zh .zh, .oral-line.hide-zh .py { filter: blur(7px); }
-.oral-badge { display: inline-block; background: var(--green); color: #0b1a10; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 2px 9px; margin-left: 8px; vertical-align: middle; }
-.notes-heading { color: var(--gold); font-size: 18px; margin: 26px 0 10px; }
-.switch-row, .mode-row { display: flex; gap: 6px; padding: 5px; background: #111116; border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; margin-bottom: 12px; }
+.oral-badge { display: inline-block; background: var(--gold); color: #3D2A08; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 2px 9px; margin-left: 8px; vertical-align: middle; }
+.notes-heading { color: var(--gold-text); font-size: 18px; margin: 26px 0 10px; }
+.switch-row, .mode-row { display: flex; gap: 6px; padding: 5px; background: var(--sunken); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; margin-bottom: 12px; }
 .mode-btn { white-space: nowrap; flex: 1; padding: 8px 11px; border-radius: 9px; color: var(--muted); font-size: 12px; font-weight: 750; }
 .mode-btn.active { background: var(--red); border-color: var(--red); color: white; }
 .dict-card { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 15px; margin-bottom: 10px; }
 .dict-head { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; align-items: center; }
-.word-meta { color: var(--gold); font-size: 10px; font-weight: 800; margin-bottom: 3px; }
-.word-hanzi { color: var(--red); font-weight: 850; font-size: 27px; line-height: 1.25; }
+.word-meta { color: var(--gold-text); font-size: 10px; font-weight: 800; margin-bottom: 3px; }
+.word-hanzi { color: var(--forest); font-weight: 850; font-size: 27px; line-height: 1.25; }
 .word-pinyin { color: var(--blue); font-size: 13px; font-weight: 700; margin-left: 5px; }
 .word-meaning { font-size: 13px; font-weight: 650; text-align: right; max-width: 220px; }
 .dict-actions { display: flex; gap: 7px; margin-top: 11px; }
 .small-btn { padding: 7px 10px; font-size: 11px; font-weight: 750; color: var(--muted); }
 .small-btn:hover { border-color: var(--blue); color: var(--blue); }
-.example { display: none; margin-top: 12px; padding: 12px; background: #111116; border: 1px dashed var(--line); border-radius: 10px; }
+.example { display: none; margin-top: 12px; padding: 12px; background: var(--sunken); border: 1px dashed var(--line); border-radius: 10px; }
 .example.open { display: block; }
 .example .zh { font-size: 18px; font-weight: 800; }
 .example .py { color: var(--blue); font-size: 12px; margin-top: 2px; }
 .example .es { color: var(--muted); font-size: 12px; margin-top: 3px; }
 .empty-state { text-align: center; color: var(--muted); padding: 28px 10px; border: 1px dashed var(--line); border-radius: 14px; }
 .story-card { border: 1px solid var(--line); background: var(--panel); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
-.story-title { color: var(--red); font-size: 17px; font-weight: 850; margin-bottom: 12px; }
+.story-title { color: var(--forest); font-size: 17px; font-weight: 850; margin-bottom: 12px; }
 .story-line { padding: 12px 2px; border-bottom: 1px dashed var(--line); display: flex; align-items: flex-start; gap: 12px; }
 .story-line:last-child { border-bottom: 0; }
 .story-line-content { min-width: 0; flex: 1; }
@@ -131,8 +137,8 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .action-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .action-btn { padding: 11px 14px; font-weight: 750; font-size: 13px; }
 .action-btn.primary { background: var(--red); border-color: var(--red); color: #fff; }
-.action-btn.good { background: rgba(69,212,131,.12); border-color: rgba(69,212,131,.55); color: var(--green); }
-.action-btn.bad { background: var(--red-soft); border-color: rgba(255,81,71,.55); color: #ff827b; }
+.action-btn.good { background: var(--red-soft); border-color: rgba(23,105,79,.35); color: var(--accent-text); }
+.action-btn.bad { background: var(--danger-soft); border-color: rgba(180,68,47,.35); color: var(--danger); }
 .action-btn.ghost { color: var(--muted); }
 .action-btn:hover:not(:disabled) { transform: translateY(-1px); }
 .flash-card {
@@ -153,21 +159,21 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 }
 .flash-front-face { transform: rotateY(0deg); }
 .flash-back-face { transform: rotateY(180deg); }
-.flash-front { font-size: clamp(42px,8vw,76px); font-weight: 900; color: var(--red); line-height: 1.25; overflow-wrap: anywhere; }
+.flash-front { font-size: clamp(42px,8vw,76px); font-weight: 900; color: var(--forest); line-height: 1.25; overflow-wrap: anywhere; }
 .flash-back { margin-top: 14px; }
 .flash-back .py { font-size: 21px; color: var(--blue); font-weight: 750; }
-.flash-answer-hanzi { font-size: 34px; color: var(--red); font-weight: 900; }
+.flash-answer-hanzi { font-size: 34px; color: var(--forest); font-weight: 900; }
 .flash-back .meaning { font-size: 17px; margin-top: 4px; }
-.flash-mode-label { color: var(--gold); font-size: 11px; font-weight: 800; margin-top: 12px; }
+.flash-mode-label { color: var(--gold-text); font-size: 11px; font-weight: 800; margin-top: 12px; }
 @media (prefers-reduced-motion: reduce) { .flash-inner { transition: none; } }
-.virtual-keyboard { display: flex; flex-wrap: wrap; gap: 7px; padding: 12px; background: #111116; border: 1px solid var(--line); border-radius: 13px; margin: 12px 0; }
-.key-btn { border: 1px solid var(--line); background: var(--panel-2); color: var(--gold); padding: 8px 12px; border-radius: 9px; font-weight: 800; }
-.result { padding: 13px; border: 1px solid var(--line); border-radius: 12px; margin-top: 12px; background: #111116; }
+.virtual-keyboard { display: flex; flex-wrap: wrap; gap: 7px; padding: 12px; background: var(--sunken); border: 1px solid var(--line); border-radius: 13px; margin: 12px 0; }
+.key-btn { border: 1px solid var(--line); background: var(--panel-2); color: var(--forest); padding: 8px 12px; border-radius: 9px; font-weight: 800; }
+.result { padding: 13px; border: 1px solid var(--line); border-radius: 12px; margin-top: 12px; background: var(--sunken); }
 .result[hidden] { display: none; }
 .result-title { font-weight: 850; margin-bottom: 5px; }
-.result.ok { border-color: rgba(69,212,131,.55); }
-.result.info { border-color: rgba(255,214,107,.55); }
-.result.error { border-color: rgba(255,81,71,.55); }
+.result.ok { border-color: rgba(23,105,79,.45); }
+.result.info { border-color: rgba(229,168,78,.7); }
+.result.error { border-color: rgba(180,68,47,.5); }
 .practice-menu-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; width: 100%; padding: 15px; margin-bottom: 9px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; color: var(--text); }
 .practice-menu-card:hover { border-color: var(--red); background: var(--red-soft); }
 .practice-menu-card strong { display: block; font-size: 14px; }
@@ -176,27 +182,27 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .options { display: grid; gap: 8px; }
 .option-btn { text-align: left; padding: 12px 14px; width: 100%; font-weight: 650; }
 .option-btn:hover:not(:disabled) { border-color: var(--blue); }
-.option-btn.correct, .action-btn.correct, .image-option.correct { border-color: var(--green); color: var(--green); background: rgba(69,212,131,.12); }
-.option-btn.incorrect, .action-btn.incorrect, .image-option.incorrect { border-color: var(--red); color: #ff827b; background: var(--red-soft); }
+.option-btn.correct, .action-btn.correct, .image-option.correct { border-color: var(--green); color: var(--accent-text); background: var(--red-soft); }
+.option-btn.incorrect, .action-btn.incorrect, .image-option.incorrect { border-color: var(--danger); color: var(--danger); background: var(--danger-soft); }
 .feedback { padding: 12px; border-radius: 11px; margin-top: 12px; font-size: 13px; }
-.feedback.good { color: var(--green); background: rgba(69,212,131,.1); }
-.feedback.bad { color: #ff827b; background: var(--red-soft); }
-.word-bank { display: flex; flex-wrap: wrap; gap: 7px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: #111116; }
-.word-chip { border: 1px solid rgba(255,81,71,.45); border-radius: 8px; padding: 5px 9px; color: #ff827b; background: var(--red-soft); font-size: 13px; font-weight: 800; }
-.audio-play { width: 100%; border: 1px solid rgba(114,213,255,.4); color: var(--blue); background: rgba(114,213,255,.08); padding: 15px; border-radius: 13px; font-weight: 800; margin: 10px 0; }
+.feedback.good { color: var(--accent-text); background: var(--red-soft); }
+.feedback.bad { color: var(--danger); background: var(--danger-soft); }
+.word-bank { display: flex; flex-wrap: wrap; gap: 7px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--sunken); }
+.word-chip { border: 1px solid rgba(23,105,79,.3); border-radius: 8px; padding: 5px 9px; color: var(--accent-text); background: var(--red-soft); font-size: 13px; font-weight: 800; }
+.audio-play { width: 100%; border: 1px solid rgba(23,105,79,.3); color: var(--accent-text); background: var(--red-soft); padding: 15px; border-radius: 13px; font-weight: 800; margin: 10px 0; }
 .image-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; margin-top: 14px; }
 .image-option { min-height: 120px; display: flex; flex-direction: column; gap: 5px; justify-content: center; align-items: center; text-align: center; padding: 10px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel-2); color: var(--text); }
 .image-option .emoji { font-size: 35px; }
 .image-option span:last-child { font-size: 11px; color: var(--muted); }
-.grammar-example { padding: 12px; margin-top: 9px; background: #111116; border-left: 3px solid var(--red); border-radius: 8px; cursor: pointer; }
+.grammar-example { padding: 12px; margin-top: 9px; background: var(--sunken); border-left: 3px solid var(--red); border-radius: 8px; cursor: pointer; }
 .grammar-example strong { display: block; font-size: 17px; }
 .grammar-example .py { color: var(--blue); font-size: 12px; }
 .grammar-example .es { color: var(--muted); font-size: 12px; }
-.modal { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.78); padding: 18px; align-items: center; justify-content: center; }
+.modal { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(16,41,31,.5); padding: 18px; align-items: center; justify-content: center; }
 .modal.open { display: flex; }
 .modal-panel { width: min(540px,100%); max-height: 85vh; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px; position: relative; }
 .modal-close { position: absolute; right: 14px; top: 10px; border: 0; background: transparent; color: var(--muted); font-size: 24px; }
-.notice { color: var(--muted); font-size: 11px; padding: 11px 13px; border-radius: 10px; background: var(--yellow-soft); border: 1px solid rgba(255,214,107,.25); margin-top: 12px; }
+.notice { color: var(--muted); font-size: 11px; padding: 11px 13px; border-radius: 10px; background: var(--yellow-soft); border: 1px solid rgba(229,168,78,.35); margin-top: 12px; }
 .hidden { display: none !important; }
 @media (max-width: 850px) {
   .app-shell { display: block; }
@@ -403,13 +409,13 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 <div class="modal" id="keyboard-modal" role="dialog" aria-modal="true" aria-labelledby="keyboard-modal-title" onclick="if(event.target===this)toggleKeyboardModal(false)">
   <div class="modal-panel">
     <button class="modal-close" type="button" aria-label="Cerrar" onclick="toggleKeyboardModal(false)">×</button>
-    <h2 id="keyboard-modal-title" style="color:var(--red);margin:0 0 10px">⌨️ Cómo activar el teclado chino</h2>
+    <h2 id="keyboard-modal-title" style="color:var(--forest);margin:0 0 10px">⌨️ Cómo activar el teclado chino</h2>
     <p class="muted small">Activa el teclado Pinyin del dispositivo para escribir caracteres chinos directamente.</p>
-    <h3 style="color:var(--gold);font-size:14px">Windows 10 / 11</h3>
+    <h3 style="color:var(--gold-text);font-size:14px">Windows 10 / 11</h3>
     <p class="small">Configuración → Hora e idioma → Idioma y región → Agregar un idioma → Chino (simplificado). Cambia de teclado con <b>Windows + Espacio</b>.</p>
-    <h3 style="color:var(--gold);font-size:14px">macOS</h3>
+    <h3 style="color:var(--gold-text);font-size:14px">macOS</h3>
     <p class="small">Ajustes del Sistema → Teclado → Fuentes de entrada → Añadir Chino simplificado - Pinyin. El atajo de cambio depende de la configuración del teclado.</p>
-    <h3 style="color:var(--gold);font-size:14px">iPhone / iPad</h3>
+    <h3 style="color:var(--gold-text);font-size:14px">iPhone / iPad</h3>
     <p class="small">Ajustes → General → Teclado → Teclados → Añadir nuevo teclado → Chino simplificado (Pinyin).</p>
     <button class="action-btn primary" type="button" style="width:100%;margin-top:12px" onclick="toggleKeyboardModal(false)">Entendido</button>
   </div>
@@ -1041,7 +1047,7 @@ function loadPracticeQuestion(){
   const body=document.getElementById('p-runner-body');const title=document.getElementById('p-runner-title');const progress=document.getElementById('practice-progress');const fill=document.getElementById('practice-progress-fill');body.innerHTML='';practiceAnswered=false;
   if(practiceIndex>=practiceItems.length){
     const pct=practiceItems.length?Math.round(practiceScore/practiceItems.length*100):0;title.textContent='Modelo completado';progress.textContent='Resultado final';fill.style.width='100%';
-    body.innerHTML=`<div class="stat" style="margin-top:16px;text-align:center"><strong style="color:${pct>=60?'var(--green)':'var(--red)'}">${practiceScore} / ${practiceItems.length}</strong><span>Respuestas correctas · ${pct}% de aciertos</span></div><p class="muted small" style="text-align:center;margin:12px 0">${pct>=80?'¡Muy buen trabajo! Repasa solo los errores.':pct>=60?'Buen intento. Repite el modelo para consolidar.':'Vuelve a estudiar el vocabulario y las reglas antes de repetir.'}</p><div class="action-row"><button class="action-btn primary" type="button" onclick="openPractice(${practiceType})">Repetir modelo</button><button class="action-btn ghost" type="button" onclick="navigateById('exam-hub')">Volver a modelos</button></div>`;
+    body.innerHTML=`<div class="stat" style="margin-top:16px;text-align:center"><strong style="color:${pct>=60?'var(--green)':'var(--danger)'}">${practiceScore} / ${practiceItems.length}</strong><span>Respuestas correctas · ${pct}% de aciertos</span></div><p class="muted small" style="text-align:center;margin:12px 0">${pct>=80?'¡Muy buen trabajo! Repasa solo los errores.':pct>=60?'Buen intento. Repite el modelo para consolidar.':'Vuelve a estudiar el vocabulario y las reglas antes de repetir.'}</p><div class="action-row"><button class="action-btn primary" type="button" onclick="openPractice(${practiceType})">Repetir modelo</button><button class="action-btn ghost" type="button" onclick="navigateById('exam-hub')">Volver a modelos</button></div>`;
     state.practiceRuns=(state.practiceRuns||0)+1;saveState();updateDashboard();return;
   }
   const item=practiceItems[practiceIndex];title.textContent=`Modelo ${practiceType}`;progress.textContent=`Pregunta ${practiceIndex+1} de ${practiceItems.length}`;fill.style.width=`${practiceIndex/practiceItems.length*100}%`;
