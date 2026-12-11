@@ -347,6 +347,14 @@ button:focus-visible, input:focus-visible, [role="button"]:focus-visible { outli
   .nav-btn.active { border-color: var(--line-strong); }
   .nav-btn.active::before { display: none; }
   .main { padding-top: 22px; }
+  .theme-switch { grid-template-columns: repeat(6, minmax(0,1fr)); max-width: none; margin-bottom: 8px; }
+  .theme-btn { padding: 6px 2px; font-size: 12px; }
+}
+@media (max-width: 560px) {
+  .grid-3 { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+  .stat { padding: 11px; }
+  .stat strong { font-size: 22px; }
+  .stat span { font-size: 12px; }
 }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
