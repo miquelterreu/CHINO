@@ -382,7 +382,8 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 
     <section class="section" id="sec-oral">
       <div class="card"><div class="kicker">Prueba oral · Tema 6</div><p class="muted small" style="margin:6px 0 0">En el examen dices <strong>uno</strong> de estos 2 temas. Las palabras <mark class="oral-fill">resaltadas</mark> son las que rellenas tú; el resto es la plantilla del examen. Pulsa una frase para escucharla.</p></div>
-      <div class="switch-row" id="oral-modes" style="margin:14px 0">
+      <div class="switch-row" id="oral-speed" style="margin:14px 0 0" role="group" aria-label="Velocidad del audio"><button class="mode-btn active" type="button" aria-pressed="true" onclick="setOralSpeed(1,this)">🔊 Velocidad normal</button><button class="mode-btn" type="button" aria-pressed="false" onclick="setOralSpeed(0.5,this)">🐢 Lento (0,5x)</button></div>
+      <div class="switch-row" id="oral-modes" style="margin:10px 0 14px">
         <button class="mode-btn active" type="button" onclick="setOralMode('all',this)">Todo</button><button class="mode-btn" type="button" onclick="setOralMode('nopy',this)">Sin pinyin</button><button class="mode-btn" type="button" onclick="setOralMode('es',this)">Memorizar (solo español)</button>
       </div>
       <div id="oral-box"></div>
@@ -985,8 +986,12 @@ function oralPlain(s){return String(s).replace(/[【】]/g,'');}
 function oralMark(s){return escapeHTML(s).replace(/【/g,'<mark class="oral-fill">').replace(/】/g,'</mark>');}
 function oralText(t){return ORAL_TEMA6[t].lines.map(l=>oralPlain(l.zh)).join('');}
 function setOralMode(mode,btn){oralMode=mode;document.querySelectorAll('#oral-modes .mode-btn').forEach(b=>b.classList.toggle('active',b===btn));renderOral();}
-function playOralLine(t,i){speak(oralPlain(ORAL_TEMA6[t].lines[i].zh));}
-function playOralAll(t){speak(oralText(t));}
+let oralSpeed=1;
+function setOralSpeed(v,btn){oralSpeed=v;document.querySelectorAll('#oral-speed .mode-btn').forEach(b=>{const on=b===btn;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});}
+// La velocidad solo se aplica a los audios del examen oral
+function speakAtOralSpeed(text){window.__audioRate=oralSpeed;try{speak(text);}finally{window.__audioRate=1;}}
+function playOralLine(t,i){speakAtOralSpeed(oralPlain(ORAL_TEMA6[t].lines[i].zh));}
+function playOralAll(t){speakAtOralSpeed(oralText(t));}
 function oralLineClick(el,t,i){if(el.classList.contains('hide-zh')){el.classList.remove('hide-zh');}playOralLine(t,i);}
 function renderOral(){
   const box=document.getElementById('oral-box');if(!box)return;
@@ -1152,7 +1157,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       const utterance = new SpeechSynthesisUtterance(text);
       if (voice) utterance.voice = voice;
       utterance.lang = voice?.lang || "zh-CN";
-      utterance.rate = 0.82;
+      utterance.rate = 0.82 * (window.__audioRate || 1);
       utterance.onstart = () => {
         if (active === session) clearTimeout(session.watchdog);
       };
@@ -1209,6 +1214,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     let left = Math.max(1, Math.min(10, Math.floor(Number(times)) || 1));
     const audio = new Audio("audio/" + file);
+    audio.playbackRate = window.__audioRate || 1;
+    audio.preservesPitch = true;
     current = audio;
     audio.onended = () => {
       left -= 1;
