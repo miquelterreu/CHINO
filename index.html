@@ -225,14 +225,141 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   .section-heading { display: block; }
 }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* ===== Interfaz renovada: tinta y sello ===== */
+:root {
+  --bg: #0e1116; --panel: #161b22; --panel-2: #1c232c; --sidebar: #0b0e12;
+  --line: #262e39; --line-strong: #364050;
+  --text: #e8ecf1; --muted: #9aa5b3;
+  --red: #e2553f; --red-soft: rgba(226,85,63,.12);
+  --blue: #84c5ee; --green: #4cc38a; --gold: #e3b45a; --yellow-soft: rgba(227,180,90,.1);
+  --radius: 14px; --shadow: none;
+  --font-ui: "Albert Sans", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-han: "Noto Serif SC", "Songti SC", "STSong", serif;
+}
+body { font-family: var(--font-ui); font-size: 15px; -webkit-font-smoothing: antialiased; }
+[lang="zh-Hans"], .word-hanzi, .flash-front, .flash-answer-hanzi, .story-zh, .example .zh, .grammar-example strong, .oral-line .zh, .question-prompt { font-family: var(--font-han), var(--font-ui); }
+button:focus-visible, input:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* Barra lateral */
+.app-shell { grid-template-columns: 264px minmax(0,1fr); }
+.sidebar { padding: 22px 14px; gap: 8px; border-right-color: var(--line); }
+.brand { display: flex; align-items: center; gap: 12px; text-align: left; padding: 2px 6px 18px; }
+.brand-seal { flex: 0 0 auto; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 8px; background: var(--red); color: #fff; font-family: var(--font-han); font-weight: 700; font-size: 23px; line-height: 1; box-shadow: inset 0 0 0 2px rgba(255,255,255,.18); }
+.brand-title { color: var(--text); font-size: 17px; font-weight: 700; letter-spacing: -.2px; }
+.brand-subtitle { color: var(--muted); font-size: 12px; font-weight: 500; letter-spacing: 0; margin-top: 1px; }
+.theme-switch { background: transparent; border-color: var(--line); border-radius: 10px; padding: 4px; gap: 4px; margin-bottom: 14px; }
+.theme-btn { border-color: transparent; background: transparent; border-radius: 7px; padding: 7px 4px; font-size: 13px; font-weight: 600; }
+.theme-btn:hover { color: var(--text); background: var(--panel); }
+.theme-btn.active { background: var(--panel-2); border-color: var(--line-strong); color: var(--text); }
+.nav-list { gap: 2px; }
+.nav-btn { position: relative; border-color: transparent; background: transparent; color: var(--muted); border-radius: 8px; padding: 9px 12px; font-size: 14px; font-weight: 500; gap: 11px; }
+.nav-btn:hover { background: var(--panel); border-color: transparent; color: var(--text); }
+.nav-btn.active { background: var(--panel); border-color: transparent; color: var(--text); font-weight: 600; }
+.nav-btn.active::before { content: ""; position: absolute; left: -14px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--red); }
+.nav-btn .nav-icon { width: 18px; height: 18px; display: inline-flex; font-size: 0; }
+.nav-btn.active .nav-icon { color: var(--red); }
+.sidebar-note { border: 0; padding: 12px 8px 0; border-top: 1px solid var(--line); border-radius: 0; font-size: 12px; line-height: 1.45; }
+
+/* Cabecera y estructura */
+.main { max-width: 1040px; padding-top: 34px; }
+.topbar { margin-bottom: 26px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.topbar h1 { font-size: clamp(22px,3vw,28px); font-weight: 700; letter-spacing: -.4px; }
+.topbar p { font-size: 14px; }
+.topbar-chip { background: transparent; color: var(--muted); border-color: var(--line-strong); font-weight: 600; font-size: 13px; padding: 5px 12px; }
+.section { animation: none; }
+.card, .story-card { background: var(--panel); border-color: var(--line); box-shadow: none; padding: 20px 22px; }
+.card h2 { font-size: 18px; font-weight: 650; }
+.kicker { color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.welcome { background: var(--panel); border-color: var(--line); border-left: 3px solid var(--red); }
+.welcome h2 { color: var(--text); font-weight: 700; letter-spacing: -.3px; }
+.stat { background: var(--bg); border-color: var(--line); border-radius: 10px; }
+.stat strong { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 13px; }
+.progress-track { height: 6px; background: var(--panel-2); }
+.progress-fill { background: var(--green); }
+.section-heading h2 { font-size: 19px; font-weight: 650; }
+
+/* Controles */
+.theme-btn, .nav-btn, .small-btn, .mode-btn, .option-btn, .action-btn { transition: background .15s, border-color .15s, color .15s; }
+.switch-row, .mode-row { background: var(--bg); border-color: var(--line); border-radius: 10px; padding: 4px; gap: 4px; }
+.mode-btn { border-color: transparent; background: transparent; border-radius: 7px; font-size: 13px; font-weight: 600; padding: 8px 12px; }
+.mode-btn:hover { color: var(--text); }
+.mode-btn.active { background: var(--panel-2); border-color: var(--line-strong); color: var(--text); }
+.small-btn { border-radius: 7px; background: transparent; border-color: var(--line-strong); color: var(--text); font-size: 13px; font-weight: 500; padding: 6px 11px; }
+.small-btn:hover { border-color: var(--blue); color: var(--blue); }
+.action-btn { border-radius: 8px; font-weight: 600; font-size: 14px; }
+.action-btn.primary { background: var(--red); border-color: var(--red); }
+.action-btn.primary:hover:not(:disabled) { background: #cf4733; }
+.action-btn:hover:not(:disabled) { transform: none; }
+.search, .text-input { background: var(--bg); border-color: var(--line-strong); border-radius: 10px; font-size: 15px; }
+.search:focus, .text-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(132,197,238,.15); }
+
+/* Diccionario */
+.dict-card { border-radius: 12px; padding: 16px 18px; }
+.dict-card:hover { border-color: var(--line-strong); }
+.word-meta { color: var(--muted); font-size: 12px; font-weight: 500; }
+.word-hanzi { color: var(--text); font-weight: 700; font-size: 30px; }
+.word-pinyin { font-size: 15px; font-weight: 500; margin-left: 10px; }
+.word-meaning { font-size: 14px; font-weight: 500; color: var(--text); }
+.example, .grammar-example, .oral-line { background: var(--bg); }
+.example { border-style: solid; border-color: var(--line); }
+.example .zh { font-weight: 700; font-size: 20px; }
+.example .py, .story-py, .grammar-example .py { font-size: 14px; }
+.example .es, .story-es, .grammar-example .es { font-size: 14px; }
+
+/* Textos, gramática y examen oral */
+.story-title { color: var(--text); font-size: 18px; font-weight: 650; }
+.story-zh { font-weight: 700; font-size: 21px; }
+.story-line { border-bottom-style: solid; border-bottom-color: var(--line); }
+.audio-btn { border-radius: 8px; background: transparent; border-color: var(--line-strong); }
+.grammar-example { border-left: 2px solid var(--red); border-radius: 0 8px 8px 0; padding: 12px 14px; }
+.grammar-example:hover, .oral-line:hover { background: #12161c; }
+.grammar-example strong { font-size: 19px; font-weight: 700; }
+.notes-heading { color: var(--text); font-weight: 650; padding-top: 18px; border-top: 1px solid var(--line); }
+.oral-line { border-left: 2px solid var(--blue); border-radius: 0 8px 8px 0; padding: 14px 16px; }
+.oral-line .zh { font-size: 24px; }
+.oral-line .py { font-size: 15px; }
+.oral-line .es { font-size: 14px; }
+.oral-fill { background: rgba(227,180,90,.14); color: var(--gold); border-radius: 4px; }
+.oral-badge { background: transparent; color: var(--green); border: 1px solid rgba(76,195,138,.5); font-weight: 600; font-size: 12px; }
+
+/* Flashcards y prácticas */
+.flash-front { color: var(--text); font-weight: 700; }
+.flash-answer-hanzi { color: var(--text); font-weight: 700; }
+.flash-mode-label { color: var(--muted); font-weight: 500; font-size: 13px; }
+.practice-menu-card { border-radius: 12px; }
+.practice-menu-card:hover { border-color: var(--line-strong); background: var(--panel-2); }
+.practice-menu-card strong { font-size: 15px; font-weight: 600; }
+.practice-menu-card span { font-size: 13px; }
+.option-btn { border-radius: 8px; }
+.question-prompt { font-weight: 700; }
+.modal-panel { border-radius: 14px; }
+
+@media (max-width: 850px) {
+  .sidebar { padding: 10px 12px; background: rgba(11,14,18,.96); backdrop-filter: blur(8px); }
+  .brand { padding: 0 0 8px; gap: 10px; }
+  .brand-seal { width: 30px; height: 30px; font-size: 17px; border-radius: 6px; }
+  .brand-title { font-size: 15px; }
+  .brand-subtitle { font-size: 11px; }
+  .nav-list { gap: 4px; }
+  .nav-btn { padding: 8px 11px; font-size: 13px; border: 1px solid var(--line); }
+  .nav-btn.active { border-color: var(--line-strong); }
+  .nav-btn.active::before { display: none; }
+  .main { padding-top: 22px; }
+}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap">
 </head>
 <body>
 <div class="app-shell">
   <aside class="sidebar" aria-label="Navegación principal">
     <div class="brand">
-      <div class="brand-title">¡APRUEBA CHINO! 🎯</div>
-      <div class="brand-subtitle">INTEGRATED CHINESE · TEMAS 1 A 6</div>
+      <div class="brand-seal" aria-hidden="true">汉</div>
+      <div><div class="brand-title">Aprueba Chino</div>
+      <div class="brand-subtitle">Integrated Chinese, temas 1 a 6</div></div>
     </div>
     <div class="theme-switch" role="group" aria-label="Seleccionar tema">
       <button class="theme-btn" id="btn-theme-1" type="button" onclick="selectTheme(1)" aria-pressed="false">Tema 1</button>
@@ -243,15 +370,15 @@ button:disabled { opacity: .45; cursor: not-allowed; }
       <button class="theme-btn" id="btn-theme-6" type="button" onclick="selectTheme(6)">Tema 6</button>
     </div>
     <nav class="nav-list" id="nav-list">
-      <button class="nav-btn active" data-section="home" type="button" onclick="navigate('home',this)"><span class="nav-icon">🏠</span> Inicio y progreso</button>
-      <button class="nav-btn" data-section="dict" type="button" onclick="navigate('dict',this)"><span class="nav-icon">📖</span> Diccionario</button>
-      <button class="nav-btn" data-section="flash" type="button" onclick="navigate('flash',this)"><span class="nav-icon">🎴</span> Flashcards</button>
-      <button class="nav-btn" data-section="checker" id="nav-checker" type="button" onclick="navigate('checker',this)"><span class="nav-icon">✍️</span> Entrenador de gramática</button>
-      <button class="nav-btn" data-section="exam-hub" id="nav-exam" type="button" onclick="navigate('exam-hub',this)"><span class="nav-icon">🎯</span> Modelos de examen</button>
-      <button class="nav-btn" data-section="dictado" id="nav-dictado" type="button" onclick="navigate('dictado',this)"><span class="nav-icon">👂</span> Dictado</button>
-      <button class="nav-btn" data-section="stories" type="button" onclick="navigate('stories',this)"><span class="nav-icon">📚</span> Diálogos e historias</button>
-      <button class="nav-btn" data-section="gram" type="button" onclick="navigate('gram',this)"><span class="nav-icon">📝</span> Apuntes de gramática</button>
-      <button class="nav-btn" data-section="oral" type="button" onclick="navigate('oral',this)"><span class="nav-icon">🎤</span> Examen oral (tema 6)</button>
+      <button class="nav-btn active" data-section="home" type="button" onclick="navigate('home',this)"><span class="nav-icon"><svg class="nav-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></span> Inicio y progreso</button>
+      <button class="nav-btn" data-section="dict" type="button" onclick="navigate('dict',this)"><span class="nav-icon"><svg class="nav-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/></svg></span> Diccionario</button>
+      <button class="nav-btn" data-section="flash" type="button" onclick="navigate('flash',this)"><span class="nav-icon"><svg class="nav-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg></span> Flashcards</button>
+      <button class="nav-btn" data-section="checker" id="nav-checker" type="button" onclick="navigate('checker',this)"><span class="nav-icon"><svg class="nav-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span> Entrenador de gramática</button>
+      <button class="nav-btn" data-section="exam-hub" id="nav-exam" type="button" onclick="navigate('exam-hub',this)"><span class="nav-icon"><svg class="nav-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span> Modelos de examen</button>
+      <button class="nav-btn" data-section="dictado" id="nav-dictado" type="button" onclick="navigate('dictado',this)"><span class="nav-icon"><svg class="nav-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/></svg></span> Dictado</button>
+      <button class="nav-btn" data-section="stories" type="button" onclick="navigate('stories',this)"><span class="nav-icon"><svg class="nav-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span> Diálogos e historias</button>
+      <button class="nav-btn" data-section="gram" type="button" onclick="navigate('gram',this)"><span class="nav-icon"><svg class="nav-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg></span> Apuntes de gramática</button>
+      <button class="nav-btn" data-section="oral" type="button" onclick="navigate('oral',this)"><span class="nav-icon"><svg class="nav-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg></span> Examen oral (tema 6)</button>
     </nav>
     <div class="sidebar-note">Tu progreso se guarda en este dispositivo. Para no perderlo, evita borrar los datos del navegador.</div>
   </aside>
@@ -259,7 +386,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   <main class="main">
     <header class="topbar">
       <div><h1 id="page-title">Inicio y progreso</h1><p id="page-subtitle">Organiza tu estudio y comprueba qué necesitas repasar.</p></div>
-      <div class="topbar-chip" id="active-theme-label">TEMA 5 ACTIVO</div>
+      <div class="topbar-chip" id="active-theme-label">Tema 5</div>
     </header>
 
     <section class="section active" id="sec-home">
@@ -795,7 +922,7 @@ function selectTheme(theme){
     button.classList.toggle('active',n===theme);
     button.setAttribute('aria-pressed',String(n===theme));
   }
-  document.getElementById('active-theme-label').textContent=`TEMA ${theme} ACTIVO`;
+  document.getElementById('active-theme-label').textContent=`Tema ${theme}`;
   document.querySelectorAll('.nav-btn[data-section]').forEach(button=>{
     button.classList.toggle('hidden',!isSectionAvailable(button.dataset.section));
   });
