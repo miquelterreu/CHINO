@@ -381,7 +381,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
     </section>
 
     <section class="section" id="sec-oral">
-      <div class="card"><div class="kicker">Prueba oral · Tema 6</div><p class="muted small" style="margin:6px 0 0">En el examen eliges <strong>uno</strong> de los 3 temas. Las palabras <mark class="oral-fill">resaltadas</mark> son las que rellenas tú; el resto es la plantilla del examen. Pulsa una frase para escucharla.</p></div>
+      <div class="card"><div class="kicker">Prueba oral · Tema 6</div><p class="muted small" style="margin:6px 0 0">En el examen dices <strong>uno</strong> de estos 2 temas. Las palabras <mark class="oral-fill">resaltadas</mark> son las que rellenas tú; el resto es la plantilla del examen. Pulsa una frase para escucharla.</p></div>
       <div class="switch-row" id="oral-modes" style="margin:14px 0">
         <button class="mode-btn active" type="button" onclick="setOralMode('all',this)">Todo</button><button class="mode-btn" type="button" onclick="setOralMode('nopy',this)">Sin pinyin</button><button class="mode-btn" type="button" onclick="setOralMode('es',this)">Memorizar (solo español)</button>
       </div>
@@ -971,18 +971,14 @@ function renderGrammar(){
 
 // Prueba oral del tema 6: 【】 marca lo que rellenas tú
 const ORAL_TEMA6 = [
- {title:'1) Una llamada que vas a hacer',best:true,task:'Habla sobre una llamada que vas a hacer: cuándo, a quién, por qué llamarás…',lines:[
+ {title:'1) Una llamada que vas a hacer',best:true,task:'Habla sobre una llamada que vas a hacer: cuándo/en qué ocasión, a quién, por qué llamarás, etc.',lines:[
   {zh:'今天【下午】我在【家】，我要给【王朋】打电话。',py:'Jīntiān 【xiàwǔ】 wǒ zài 【jiā】, wǒ yào gěi 【Wáng Péng】 dǎ diànhuà.',es:'Hoy por la tarde estoy en casa y voy a llamar a Wang Peng.'},
   {zh:'要是【王朋】下个【星期】有时间，我想【跟他喝咖啡】。',py:'Yàoshi 【Wáng Péng】 xià ge 【xīngqī】 yǒu shíjiān, wǒ xiǎng 【gēn tā hē kāfēi】.',es:'Si Wang Peng tiene tiempo la semana que viene, quiero tomar un café con él.'}]},
- {title:'2) Una reunión que vas a tener',task:'Habla sobre una reunión: cuándo, con quién, de qué vais a hablar…',lines:[
+ {title:'2) Una reunión que vas a tener',task:'Habla sobre una reunión que vas a tener: cuándo/en qué ocasión, con quién, de qué vais a hablar, etc.',lines:[
   {zh:'【明天】我要和【常老师】开会。',py:'【Míngtiān】 wǒ yào hé 【Cháng lǎoshī】 kāi huì.',es:'Mañana tengo una reunión con la profesora Chang.'},
   {zh:'我们【下午四点】见面。',py:'Wǒmen 【xiàwǔ sì diǎn】 jiàn miàn.',es:'Quedamos a las cuatro de la tarde.'},
   {zh:'我得到【学校】去。',py:'Wǒ děi dào 【xuéxiào】 qù.',es:'Tengo que ir a la escuela.'},
-  {zh:'我要【问她几个问题】。',py:'Wǒ yào 【wèn tā jǐ ge wèntí】.',es:'Quiero hacerle unas cuantas preguntas.'}]},
- {title:'3) Invitar a un/a amigo/a',task:'Vas a invitar a un/a amigo/a: cuándo, a quién, qué vais a hacer…',lines:[
-  {zh:'下个星期六【李友】有空儿，我要请她去【我家】。',py:'Xià ge xīngqīliù 【Lǐ Yǒu】 yǒu kòngr, wǒ yào qǐng tā qù 【wǒ jiā】.',es:'El sábado que viene Li You tiene tiempo libre y la voy a invitar a mi casa.'},
-  {zh:'王朋得帮我【准备一下】。',py:'Wáng Péng děi bāng wǒ 【zhǔnbèi yí xià】.',es:'Wang Peng me tiene que ayudar a prepararlo.'},
-  {zh:'【四点】以后我请她【喝茶】。',py:'【Sì diǎn】 yǐhòu wǒ qǐng tā 【hē chá】.',es:'Después de las cuatro la invito a un té.'}]}
+  {zh:'我要【问她几个问题】。',py:'Wǒ yào 【wèn tā jǐ ge wèntí】.',es:'Quiero hacerle unas cuantas preguntas.'}]}
 ];
 let oralMode='all';
 function oralPlain(s){return String(s).replace(/[【】]/g,'');}
