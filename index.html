@@ -231,6 +231,35 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   .section-heading { display: block; }
 }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+.sim-title { margin: 4px 0 2px; font-size: 18px; color: var(--forest); }
+.sim-item { padding: 10px 0; }
+.sim-item.good .sim-fb { color: var(--accent-text); }
+.sim-item.bad .sim-fb { color: var(--danger); }
+.sim-fb { font-size: 14px; margin-top: 6px; line-height: 1.5; }
+.sim-fb:empty { display: none; }
+.sim-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.sim-grow { flex: 1 1 200px; line-height: 2; }
+.sim-zh { font-family: "Noto Sans SC", "PingFang SC", sans-serif; font-size: 18px; color: var(--forest); }
+.sim-opts { display: grid; gap: 6px; margin-top: 8px; }
+.sim-opt { display: inline-flex; gap: 8px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); cursor: pointer; }
+.sim-opt input { accent-color: var(--green); width: 18px; height: 18px; }
+.sim-ex select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); margin: 0 4px; }
+.sim-photos { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 8px; margin: 10px 0; }
+.sim-photo { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); }
+.sim-photo .emoji { font-size: 34px; }
+.sim-letter { position: absolute; top: 5px; left: 8px; font-weight: 800; color: var(--gold-text); }
+.sim-pic { font-size: 40px; width: 64px; height: 64px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); }
+.sim-bank { margin: 12px 0 4px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sim-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sim-chip { font-family: "Noto Sans SC", "PingFang SC", sans-serif; font-size: 18px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--forest); cursor: pointer; }
+.sim-chip:disabled { opacity: .3; cursor: default; }
+.sim-answer { display: flex; gap: 10px; align-items: center; min-height: 40px; margin: 8px 0; padding: 6px 10px; border-radius: 10px; background: var(--sunken); }
+.sim-answer .sim-zh { flex: 1; }
+.sim-input { width: 100%; font: inherit; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); }
+.sim-check { width: 100%; margin-top: 12px; }
+.sim-score { margin-top: 10px; font-weight: 800; text-align: center; }
+.sim-score.good { color: var(--accent-text); } .sim-score.bad { color: var(--danger); }
+@media (max-width: 640px) { .sim-photos { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 </style>
 </head>
 <body>
@@ -258,6 +287,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
       <button class="nav-btn" data-section="stories" type="button" onclick="navigate('stories',this)"><span class="nav-icon">📚</span> Diálogos e historias</button>
       <button class="nav-btn" data-section="gram" type="button" onclick="navigate('gram',this)"><span class="nav-icon">📝</span> Apuntes de gramática</button>
       <button class="nav-btn" data-section="oral" type="button" onclick="navigate('oral',this)"><span class="nav-icon">🎤</span> Examen oral (tema 6)</button>
+      <button class="nav-btn" data-section="sim" type="button" onclick="navigate('sim',this)"><span class="nav-icon">📝</span> Simulacro examen (T5 y T6)</button>
     </nav>
     <div class="sidebar-note">Tu progreso se guarda en este dispositivo. Para no perderlo, evita borrar los datos del navegador.</div>
   </aside>
@@ -394,6 +424,11 @@ button:disabled { opacity: .45; cursor: not-allowed; }
         <button class="mode-btn active" type="button" onclick="setOralMode('all',this)">Todo</button><button class="mode-btn" type="button" onclick="setOralMode('nopy',this)">Sin pinyin</button><button class="mode-btn" type="button" onclick="setOralMode('py',this)">Solo pinyin</button><button class="mode-btn" type="button" onclick="setOralMode('es',this)">Memorizar (solo español)</button>
       </div>
       <div id="oral-box"></div>
+    </section>
+
+    <section class="section" id="sec-sim">
+      <div class="card"><div class="kicker">Simulacro · Temas 5 y 6</div><p class="muted small" style="margin:6px 0 10px">Los 6 ejercicios del examen escrito (A–F). Los audios son las voces nativas. Corrige cada ejercicio o todo al final. Cada vez que pulses «Nuevo examen» salen preguntas distintas.</p><button class="action-btn primary" type="button" onclick="buildSim()">🔄 Nuevo examen</button></div>
+      <div id="sim-box"></div>
     </section>
 
     <section class="section" id="sec-practice-runner">
@@ -819,9 +854,9 @@ function navigate(id,button){
   document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===`sec-${id}`));
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b===button));
   if(!button){const nav=document.querySelector(`.nav-btn[data-section="${id}"]`);if(nav)nav.classList.add('active');}
-  const labels={home:['Inicio y progreso','Organiza tu estudio y comprueba qué necesitas repasar.'],oral:['Examen oral (tema 6)','Frases para memorizar la prueba oral.'],dict:['Diccionario','Busca palabras y escucha frases de ejemplo.'],flash:['Flashcards','Recuerda activamente el vocabulario.'],checker:['Entrenador de gramática','Practica estructuras del tema 6.'], 'exam-hub':['Modelos de examen','Practica los modelos de examen del tema 5.'],dictado:['Dictado','Escucha, escribe y comprueba.'],stories:['Diálogos e historias','Lee y escucha las conversaciones de cada tema.'],gram:['Apuntes de gramática','Repasa las estructuras importantes.'],'practice-runner':['Práctica de examen','Responde y revisa tu resultado.']};
+  const labels={home:['Inicio y progreso','Organiza tu estudio y comprueba qué necesitas repasar.'],oral:['Examen oral (tema 6)','Frases para memorizar la prueba oral.'],sim:['Simulacro de examen','Temas 5 y 6 · ejercicios A–F como en el examen.'],dict:['Diccionario','Busca palabras y escucha frases de ejemplo.'],flash:['Flashcards','Recuerda activamente el vocabulario.'],checker:['Entrenador de gramática','Practica estructuras del tema 6.'], 'exam-hub':['Modelos de examen','Practica los modelos de examen del tema 5.'],dictado:['Dictado','Escucha, escribe y comprueba.'],stories:['Diálogos e historias','Lee y escucha las conversaciones de cada tema.'],gram:['Apuntes de gramática','Repasa las estructuras importantes.'],'practice-runner':['Práctica de examen','Responde y revisa tu resultado.']};
   document.getElementById('page-title').textContent=labels[id][0];document.getElementById('page-subtitle').textContent=labels[id][1];
-  if(id==='dict')renderDictionary(); if(id==='flash'&&!flashDeck.length)initFlashDeck(); if(id==='stories')renderStories(); if(id==='gram')renderGrammar(); if(id==='oral')renderOral(); if(id==='dictado'&&!dictationList.length)startDictation();
+  if(id==='dict')renderDictionary(); if(id==='flash'&&!flashDeck.length)initFlashDeck(); if(id==='stories')renderStories(); if(id==='gram')renderGrammar(); if(id==='oral')renderOral(); if(id==='sim'&&!sim)buildSim(); if(id==='dictado'&&!dictationList.length)startDictation();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function navigateById(id){navigate(id,null);}
@@ -1231,6 +1266,174 @@ document.addEventListener('DOMContentLoaded',()=>{
     audio.play().catch(() => { if (current === audio) { current = null; systemSpeak(text, times); } });
   };
 })();
+</script>
+<script id="aprueba-chino-simulacro-v1">
+// ===== Simulacro de examen · Temas 5 y 6 (ejercicios A–F) =====
+const SIM_A = [
+{audio:"您是哪位？",opts:["我是李友。","我在办公室。","四点半，没问题。","我喝茶吧。"],ok:0,es:"¿Quién es usted? → Soy Li You."},
+{audio:"您什么时候有空儿？",opts:["我在学校工作。","明天四点以后才有空儿。","我是李友。","好，我等你的电话。"],ok:1,es:"¿Cuándo tiene tiempo libre? → Mañana no hasta después de las cuatro."},
+{audio:"小音，你在哪儿工作？",opts:["我喝茶吧。","认识你很高兴。","我在学校工作。","明天上午。"],ok:2,es:"Xiaoyin, ¿dónde trabajas? → Trabajo en la escuela."},
+{audio:"你想喝咖啡吗？",opts:["我不喝咖啡，我喝茶吧。","我在图书馆。","我给他打电话。","两位老师。"],ok:0,es:"¿Quieres café? → No tomo café, tomaré té."},
+{audio:"你在哪儿学习中文？",opts:["四点半。","我在大学学习中文。","我想回家。","别客气。"],ok:1,es:"¿Dónde estudias chino? → En la universidad."},
+{audio:"您今天下午有时间吗？",opts:["我是常老师。","我们喝咖啡吧。","两杯咖啡。","对不起，今天下午我要开会。"],ok:3,es:"¿Tiene tiempo esta tarde? → Lo siento, tengo una reunión."},
+{audio:"什么时候见面？",opts:["在图书馆。","明天下午四点半见面。","我是王朋。","一瓶可乐。"],ok:1,es:"¿Cuándo nos vemos? → Mañana a las cuatro y media."},
+{audio:"可乐在哪儿？",opts:["对不起，我们家没有可乐。","我不忙。","很高兴认识你。","我等你。"],ok:0,es:"¿Dónde está la cola? → Lo siento, en casa no tenemos."},
+{audio:"四点半，行吗？",opts:["我在学校。","我喝水。","行，我在办公室等你。","我是学生。"],ok:2,es:"A las cuatro y media, ¿vale? → Vale, te espero en el despacho."},
+{audio:"常老师在吗？",opts:["我喝了两杯茶。","我就是。","我想看电影。","下个星期。"],ok:1,es:"¿Está la profesora Chang? → Soy yo."},
+{audio:"你什么时候回去？",opts:["我在家。","可以。","我明天上午回去。","我是美国人。"],ok:2,es:"¿Cuándo vuelves? → Vuelvo mañana por la mañana."},
+{audio:"你方便吗？",opts:["我是李友。","方便，没问题。","我在聊天儿。","一杯水。"],ok:1,es:"¿Te viene bien? → Sí, ningún problema."}
+];
+const SIM_PICS = [
+{zh:"我们喝咖啡吧。",emoji:"☕",es:"Vamos a tomar un café."},
+{zh:"我给他打电话。",emoji:"📞",es:"Le llamo por teléfono."},
+{zh:"我们一起在图书馆看书。",emoji:"📚",es:"Leemos juntos en la biblioteca."},
+{zh:"请给我一杯水。",emoji:"💧",es:"Dame un vaso de agua, por favor."},
+{zh:"一瓶可乐。",emoji:"🥤",es:"Una botella de cola."},
+{zh:"我想回家。",emoji:"🏠",es:"Quiero volver a casa."},
+{zh:"我想看中国电影。",emoji:"🎬",es:"Quiero ver una película china."},
+{zh:"我们在聊天儿。",emoji:"💬",es:"Estamos charlando."},
+{zh:"请坐。",emoji:"🪑",es:"Siéntate, por favor."},
+{zh:"老师在开会。",emoji:"💼",es:"La profesora está en una reunión."},
+{zh:"进门",emoji:"🚪",es:"Entrar por la puerta."},
+{zh:"我喝茶吧。",emoji:"🍵",es:"Tomaré té."}
+];
+const SIM_D = [
+[{words:["zuò","gāoxìng","yí xià","hē","xuéxiào"],items:[
+ {py:"Qǐng ___.",ok:"zuò",zh:"请坐。",es:"Siéntate, por favor."},
+ {py:"Rènshi nǐ hěn ___.",ok:"gāoxìng",zh:"认识你很高兴。",es:"Encantado de conocerte."},
+ {py:"Wǒ jièshào ___.",ok:"yí xià",zh:"我介绍一下。",es:"Os presento."},
+ {py:"Nǐ xiǎng ___ diǎnr shénme?",ok:"hē",zh:"你想喝点儿什么？",es:"¿Qué quieres beber?"},
+ {py:"Wǒ zài ___ gōngzuò.",ok:"xuéxiào",zh:"我在学校工作。",es:"Trabajo en la escuela."}]},
+ {words:["píng","kāfēi","cái","túshūguǎn","liáo tiānr"],items:[
+ {py:"Wǒ yào yì ___ kělè.",ok:"píng",zh:"我要一瓶可乐。",es:"Quiero una botella de cola."},
+ {py:"Wǒmen hē ___ ba.",ok:"kāfēi",zh:"我们喝咖啡吧。",es:"Vamos a tomar un café."},
+ {py:"Tāmen wǎnshang shí'èr diǎn ___ huí jiā.",ok:"cái",zh:"他们晚上十二点才回家。",es:"No volvieron a casa hasta las doce."},
+ {py:"Gāo Xiǎoyīn zài xuéxiào de ___ gōngzuò.",ok:"túshūguǎn",zh:"高小音在学校的图书馆工作。",es:"Gao Xiaoyin trabaja en la biblioteca de la escuela."},
+ {py:"Tāmen yìqǐ ___, kàn diànshì.",ok:"liáo tiānr",zh:"他们一起聊天儿、看电视。",es:"Charlaron y vieron la tele juntos."}]}],
+[{words:["kāi huì","yǐhòu","děng","bāng","shíjiān"],items:[
+ {py:"Jīntiān xiàwǔ wǒ yào ___.",ok:"kāi huì",zh:"今天下午我要开会。",es:"Esta tarde tengo una reunión."},
+ {py:"Míngtiān sì diǎn ___ cái yǒu kòngr.",ok:"yǐhòu",zh:"明天四点以后才有空儿。",es:"Mañana no tengo tiempo hasta después de las cuatro."},
+ {py:"Wǒ zài bàngōngshì ___ nǐ.",ok:"děng",zh:"我在办公室等你。",es:"Te espero en el despacho."},
+ {py:"Nǐ ___ wǒ zhǔnbèi yí xià.",ok:"bāng",zh:"你帮我准备一下。",es:"Ayúdame a prepararlo."},
+ {py:"Lǎoshī, jīntiān xiàwǔ nín yǒu ___ ma?",ok:"shíjiān",zh:"老师，今天下午您有时间吗？",es:"Profesora, ¿tiene tiempo esta tarde?"}]},
+ {words:["dǎ diànhuà","fāngbiàn","jiàn miàn","děi","kǎo"],items:[
+ {py:"Wǒ huí lai yǐhòu gěi nǐ ___.",ok:"dǎ diànhuà",zh:"我回来以后给你打电话。",es:"Cuando vuelva, te llamo."},
+ {py:"Yàoshi nín ___, sì diǎn bàn wǒ dào nín de bàngōngshì qù.",ok:"fāngbiàn",zh:"要是您方便，四点半我到您的办公室去。",es:"Si le va bien, voy a su despacho a las cuatro y media."},
+ {py:"Nà wǒ shénme shíhou gēn nǐ ___?",ok:"jiàn miàn",zh:"那我什么时候跟你见面？",es:"¿Cuándo quedamos?"},
+ {py:"Dànshì nǐ ___ qǐng wǒ hē kāfēi.",ok:"děi",zh:"但是你得请我喝咖啡。",es:"Pero tienes que invitarme a un café."},
+ {py:"Wǒ xià ge xīngqī yào ___ Zhōngwén.",ok:"kǎo",zh:"我下个星期要考中文。",es:"La semana que viene tengo examen de chino."}]}]
+];
+const SIM_E = [
+{t:["我","在","办公室","等","你"],ok:["我在办公室等你"],py:"Wǒ zài bàngōngshì děng nǐ.",es:"Te espero en el despacho."},
+{t:["今天","下午","我","要","开会"],ok:["今天下午我要开会","我今天下午要开会"],py:"Jīntiān xiàwǔ wǒ yào kāi huì.",es:"Esta tarde tengo una reunión."},
+{t:["我","给","他","打电话"],ok:["我给他打电话"],py:"Wǒ gěi tā dǎ diànhuà.",es:"Le llamo por teléfono."},
+{t:["你","想","喝","点儿","什么"],ok:["你想喝点儿什么"],py:"Nǐ xiǎng hē diǎnr shénme?",es:"¿Qué quieres beber?"},
+{t:["高小音","在","学校","工作"],ok:["高小音在学校工作"],py:"Gāo Xiǎoyīn zài xuéxiào gōngzuò.",es:"Gao Xiaoyin trabaja en la escuela."},
+{t:["我","回来","以后","给","你","打电话"],ok:["我回来以后给你打电话"],py:"Wǒ huí lai yǐhòu gěi nǐ dǎ diànhuà.",es:"Cuando vuelva, te llamo."},
+{t:["你","帮","我","准备","一下"],ok:["你帮我准备一下"],py:"Nǐ bāng wǒ zhǔnbèi yí xià.",es:"Ayúdame a prepararlo."},
+{t:["明天","四点","以后","才","有空儿"],ok:["明天四点以后才有空儿"],py:"Míngtiān sì diǎn yǐhòu cái yǒu kòngr.",es:"Mañana no tengo tiempo hasta después de las cuatro."},
+{t:["请","给","我","一杯","水"],ok:["请给我一杯水"],py:"Qǐng gěi wǒ yì bēi shuǐ.",es:"Dame un vaso de agua, por favor."},
+{t:["王朋","喝","了","两杯","茶"],ok:["王朋喝了两杯茶"],py:"Wáng Péng hē le liǎng bēi chá.",es:"Wang Peng bebió dos tazas de té."},
+{t:["我们","一起","看","电视"],ok:["我们一起看电视"],py:"Wǒmen yìqǐ kàn diànshì.",es:"Vemos la tele juntos."},
+{t:["他们","晚上","十二点","才","回家"],ok:["他们晚上十二点才回家","晚上十二点他们才回家"],py:"Tāmen wǎnshang shí'èr diǎn cái huí jiā.",es:"No volvieron a casa hasta las doce de la noche."}
+];
+const SIM_F = [
+{a:"明天四点以后才有空儿。",b:"明天四点以前没有空儿。",ok:true,es:"Las dos: antes de las cuatro no tengo tiempo libre."},
+{a:"我给他打电话。",b:"他给我打电话。",ok:false,es:"Cambia quién llama: «yo le llamo» / «él me llama»."},
+{a:"王朋喝了两杯茶。",b:"王朋喝了两杯咖啡。",ok:false,es:"Té (茶) no es café (咖啡)."},
+{a:"李友不喝茶，只喝了一杯水。",b:"李友喝了一杯水，没有喝茶。",ok:true,es:"Las dos: Li You solo bebió agua, no té."},
+{a:"今天下午我要开会。",b:"今天下午我没有时间，我要开会。",ok:true,es:"Las dos: esta tarde tengo reunión."},
+{a:"我在办公室等你。",b:"你在办公室等我。",ok:false,es:"Cambia quién espera a quién."},
+{a:"高小音在学校的图书馆工作。",b:"高小音在家工作。",ok:false,es:"Biblioteca de la escuela ≠ en casa."},
+{a:"我们一起去图书馆。",b:"我跟你一起去图书馆。",ok:true,es:"Las dos: vamos juntos a la biblioteca."},
+{a:"别客气。",b:"不客气。",ok:true,es:"Las dos significan «de nada»."},
+{a:"我下个星期要考中文。",b:"我这个星期要考中文。",ok:false,es:"La semana que viene (下个) ≠ esta semana (这个)."},
+{a:"白英爱今天晚上请王朋吃饭。",b:"今天晚上王朋请白英爱吃饭。",ok:false,es:"Cambia quién invita a quién."},
+{a:"王朋和李友去高文中家玩儿。",b:"王朋跟李友一起去高文中家玩儿。",ok:true,es:"Las dos: fueron juntos a casa de Gao Wenzhong."}
+];
+
+let sim = null;
+function simShuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function simSay(text){speak(text);}
+function simJs(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
+
+function buildSim(){
+  const pics=simShuffle(SIM_PICS);
+  const bPhotos=pics.slice(0,6);                       // 6 fotos, 5 frases
+  const bItems=simShuffle(bPhotos.slice(0,5));
+  const cItems=simShuffle(SIM_PICS).slice(0,5).map((p,i)=>{
+    const match=i%2===0||Math.random()<.3;             // mezcla de ✓ y ✗
+    const other=SIM_PICS.find(o=>o.emoji!==p.emoji&&Math.random()<.5)||SIM_PICS.find(o=>o.emoji!==p.emoji);
+    return {...p,show:match?p.emoji:other.emoji,showEs:match?p.es:other.es,ok:match};
+  });
+  sim={
+    A:simShuffle(SIM_A).slice(0,5).map(q=>{const order=simShuffle([0,1,2,3]);return {...q,order};}),
+    B:{photos:simShuffle(bPhotos).map((p,i)=>({...p,letter:'ABCDEF'[i]})),items:bItems},
+    C:simShuffle(cItems),
+    D:SIM_D.map(v=>{const block=v[Math.floor(Math.random()*v.length)];return {...block,items:simShuffle(block.items)};}),
+    E:simShuffle(SIM_E).slice(0,5).map(e=>({...e,shuffled:simShuffle(e.t.map((w,i)=>({w,i}))),picked:[]})),
+    F:simShuffle(SIM_F).slice(0,5)
+  };
+  renderSim();
+}
+
+function renderSim(){
+  const box=document.getElementById('sim-box');
+  const L='abcd';
+  const A=sim.A.map((q,n)=>`<div class="sim-item" id="simA-${n}"><div class="sim-row"><b>${n+1}.</b><button class="small-btn" type="button" onclick="simSay('${simJs(q.audio)}')">🔊 Escuchar pregunta</button></div>
+    <div class="sim-opts">${q.order.map((o,k)=>`<label class="sim-opt"><input type="radio" name="simA${n}" value="${o}"> <span>${L[k]}) <span class="sim-zh">${escapeHTML(q.opts[o])}</span></span></label>`).join('')}</div><div class="sim-fb"></div></div>`).join('');
+  const B=`<div class="sim-photos">${sim.B.photos.map(p=>`<div class="sim-photo"><span class="sim-letter">${p.letter}</span><span class="emoji">${p.emoji}</span></div>`).join('')}</div>`+
+    sim.B.items.map((it,n)=>`<div class="sim-item sim-row" id="simB-${n}"><b>${n+1}.</b><span class="sim-zh sim-grow">${escapeHTML(it.zh)}</span><select aria-label="Foto de la frase ${n+1}"><option value="">—</option>${sim.B.photos.map(p=>`<option>${p.letter}</option>`).join('')}</select><div class="sim-fb"></div></div>`).join('');
+  const C=sim.C.map((c,n)=>`<div class="sim-item" id="simC-${n}"><div class="sim-row"><b>${n+1}.</b><span class="sim-pic">${c.show}</span><button class="small-btn" type="button" onclick="simSay('${simJs(c.zh)}')">🔊 Escuchar</button>
+    <label class="sim-opt"><input type="radio" name="simC${n}" value="1"> ✓</label><label class="sim-opt"><input type="radio" name="simC${n}" value="0"> ✗</label></div><div class="sim-fb"></div></div>`).join('');
+  const D=sim.D.map((blk,b)=>`<div class="sim-bank"><strong class="small">Bloque ${b+1} · palabras:</strong> ${blk.words.map(w=>`<span class="word-chip">${escapeHTML(w)}</span>`).join('')}</div>`+
+    blk.items.map((it,n)=>{const parts=it.py.split('___');return `<div class="sim-item" id="simD-${b}-${n}"><div class="sim-row"><b>${n+1}.</b><span class="sim-grow">${escapeHTML(parts[0])}<select aria-label="Hueco ${n+1}"><option value="">____</option>${blk.words.map(w=>`<option>${escapeHTML(w)}</option>`).join('')}</select>${escapeHTML(parts[1]||'')}</span></div><div class="sim-fb"></div></div>`;}).join('')).join('');
+  const E=sim.E.map((e,n)=>`<div class="sim-item" id="simE-${n}"><div class="sim-row"><b>${n+1}.</b><div class="sim-chips">${e.shuffled.map((t,k)=>`<button class="sim-chip" type="button" data-k="${k}" onclick="simPick(${n},${k})">${escapeHTML(t.w)}</button>`).join('')}</div></div>
+    <div class="sim-answer"><span class="sim-zh" id="simE-out-${n}"></span><button class="small-btn" type="button" onclick="simUndo(${n})">↩ Borrar</button></div>
+    <input class="sim-input" type="text" placeholder="Tu traducción al español" aria-label="Traducción ${n+1}"><div class="sim-fb"></div></div>`).join('');
+  const F=sim.F.map((f,n)=>`<div class="sim-item" id="simF-${n}"><div class="sim-row"><b>${n+1}.</b><div class="sim-grow"><div class="sim-zh">${escapeHTML(f.a)}</div><div class="sim-zh">${escapeHTML(f.b)}</div></div>
+    <label class="sim-opt"><input type="radio" name="simF${n}" value="1"> Sí</label><label class="sim-opt"><input type="radio" name="simF${n}" value="0"> No</label></div><div class="sim-fb"></div></div>`).join('');
+  const sec=(id,title,help,html)=>`<div class="card sim-ex" id="sim-${id}"><div class="kicker">Ejercicio ${id}</div><h3 class="sim-title">${title}</h3><p class="muted small">${help}</p>${html}<button class="action-btn primary sim-check" type="button" onclick="simCheck('${id}')">Comprobar ejercicio ${id}</button><div class="sim-score" id="sim-score-${id}"></div></div>`;
+  box.innerHTML=
+    sec('A','Escucha la pregunta y elige la respuesta','Pulsa 🔊 y marca a, b, c o d.',A)+
+    sec('B','Une cada frase con su foto','Elige la letra de la foto que corresponde a cada frase. Sobra una foto.',B)+
+    sec('C','Escucha y mira la imagen','¿La frase coincide con la imagen? Marca ✓ o ✗.',C)+
+    sec('D','Rellena los huecos','Dos bloques de 5 palabras. Cada palabra se usa una vez.',D)+
+    sec('E','Ordena los caracteres y traduce','Pulsa las palabras en orden para formar la frase. Después escribe la traducción.',E)+
+    sec('F','¿Significan lo mismo?','Lee las dos frases y marca Sí o No.',F)+
+    `<div class="card" style="text-align:center"><button class="action-btn primary" type="button" onclick="simCheckAll()">Corregir todo el examen</button><div class="sim-score" id="sim-score-total"></div></div>`;
+}
+
+function simPick(n,k){const e=sim.E[n];if(e.done||e.picked.includes(k))return;e.picked.push(k);simDrawE(n);}
+function simUndo(n){const e=sim.E[n];if(e.done)return;e.picked.pop();simDrawE(n);}
+function simDrawE(n){const e=sim.E[n];document.getElementById(`simE-out-${n}`).textContent=e.picked.map(k=>e.shuffled[k].w).join('');
+  document.querySelectorAll(`#simE-${n} .sim-chip`).forEach(b=>b.disabled=e.picked.includes(Number(b.dataset.k)));}
+
+function simMark(el,ok,html){el.classList.remove('good','bad');el.classList.add(ok?'good':'bad');const fb=el.querySelector('.sim-fb');fb.innerHTML=html;}
+function simRadio(name){const r=document.querySelector(`input[name="${name}"]:checked`);return r?r.value:null;}
+
+function simCheck(id){
+  let ok=0,total=0;
+  if(id==='A')sim.A.forEach((q,n)=>{total++;const v=simRadio(`simA${n}`);const good=v!==null&&Number(v)===q.ok;if(good)ok++;
+    simMark(document.getElementById(`simA-${n}`),good,`${good?'✓':'✗'} <span class="sim-zh">${escapeHTML(q.audio)}</span> → <span class="sim-zh">${escapeHTML(q.opts[q.ok])}</span><br><span class="small muted">${escapeHTML(q.es)}</span>`);});
+  if(id==='B')sim.B.items.forEach((it,n)=>{total++;const el=document.getElementById(`simB-${n}`);const v=el.querySelector('select').value;const right=sim.B.photos.find(p=>p.zh===it.zh).letter;const good=v===right;if(good)ok++;
+    simMark(el,good,`${good?'✓':'✗'} Foto ${right} · <span class="small muted">${escapeHTML(it.es)}</span>`);});
+  if(id==='C')sim.C.forEach((c,n)=>{total++;const v=simRadio(`simC${n}`);const good=v!==null&&(v==='1')===c.ok;if(good)ok++;
+    simMark(document.getElementById(`simC-${n}`),good,`${good?'✓':'✗'} Era ${c.ok?'✓ (coincide)':'✗ (no coincide)'}: <span class="sim-zh">${escapeHTML(c.zh)}</span> · <span class="small muted">${escapeHTML(c.es)}</span>`);});
+  if(id==='D')sim.D.forEach((blk,b)=>blk.items.forEach((it,n)=>{total++;const el=document.getElementById(`simD-${b}-${n}`);const v=el.querySelector('select').value;const good=v===it.ok;if(good)ok++;
+    simMark(el,good,`${good?'✓':'✗'} <b>${escapeHTML(it.ok)}</b> · <span class="sim-zh">${escapeHTML(it.zh)}</span> · <span class="small muted">${escapeHTML(it.es)}</span>`);}));
+  if(id==='E')sim.E.forEach((e,n)=>{total++;const built=e.picked.map(k=>e.shuffled[k].w).join('');const good=e.ok.includes(built);if(good)ok++;
+    const tr=document.querySelector(`#simE-${n} .sim-input`).value.trim();
+    simMark(document.getElementById(`simE-${n}`),good,`${good?'✓':'✗'} <span class="sim-zh">${escapeHTML(e.ok[0])}。</span> <i>${escapeHTML(e.py)}</i><br>Traducción: <b>${escapeHTML(e.es)}</b>${tr?`<br><span class="small muted">Tu traducción: ${escapeHTML(tr)} (compárala tú)</span>`:''}`);});
+  if(id==='F')sim.F.forEach((f,n)=>{total++;const v=simRadio(`simF${n}`);const good=v!==null&&(v==='1')===f.ok;if(good)ok++;
+    simMark(document.getElementById(`simF-${n}`),good,`${good?'✓':'✗'} ${f.ok?'Sí':'No'} · <span class="small muted">${escapeHTML(f.es)}</span>`);});
+  const s=document.getElementById(`sim-score-${id}`);s.textContent=`${ok} / ${total} correctas`;s.className=`sim-score ${ok/total>=.6?'good':'bad'}`;
+  return [ok,total];
+}
+function simCheckAll(){let ok=0,total=0;for(const id of 'ABCDEF'){const [o,t]=simCheck(id);ok+=o;total+=t;}
+  const s=document.getElementById('sim-score-total');const nota=Math.round(ok/total*100)/10;s.innerHTML=`<strong>${ok} / ${total}</strong> correctas · nota orientativa <strong>${String(nota).replace('.',',')}</strong> / 10`;s.className=`sim-score ${ok/total>=.5?'good':'bad'}`;
+  state.practiceRuns=(state.practiceRuns||0)+1;state.correctAnswers=(state.correctAnswers||0)+ok;saveState();updateDashboard();}
+
 </script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "dc5290b18942478f8a872f9c227d5f15"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
