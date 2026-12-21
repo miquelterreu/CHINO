@@ -1394,6 +1394,15 @@ const SIM_PICS = [
 {zh:"进门",emoji:"🚪",es:"Entrar por la puerta."},
 {zh:"我喝茶吧。",emoji:"🍵",es:"Tomaré té."}
 ];
+// Ejercicio D en caracteres: cada palabra del banco (en pinyin en los datos) se pasa a su carácter,
+// y el hueco se hace sobre la frase en chino. El pinyin solo aparece al corregir.
+const SIM_D_HZ={'zuò':'坐','gāoxìng':'高兴','yí xià':'一下','hē':'喝','xuéxiào':'学校','píng':'瓶','kāfēi':'咖啡','cái':'才','túshūguǎn':'图书馆','liáo tiānr':'聊天儿',
+  'bāng':'帮','děi':'得','děng':'等','dǎ diànhuà':'打电话','fāngbiàn':'方便','jiàn miàn':'见面','kāi huì':'开会','kǎo':'考','shíjiān':'时间','yǐhòu':'以后'};
+function simDToHanzi(block){
+  const hz=w=>SIM_D_HZ[w]||w;
+  return {words:block.words.map(hz),items:block.items.map(it=>{const w=hz(it.ok);const i=it.zh.indexOf(w);
+    return {...it,ok:w,gap:i<0?it.py:it.zh.slice(0,i)+'___'+it.zh.slice(i+w.length)};})};
+}
 const SIM_D = [
 [{words:["zuò","gāoxìng","yí xià","hē","xuéxiào"],items:[
  {py:"Qǐng ___.",ok:"zuò",zh:"请坐。",es:"Siéntate, por favor."},
@@ -1467,7 +1476,7 @@ function buildSim(){
     A:simShuffle(SIM_A).slice(0,5).map(q=>{const order=simShuffle([0,1,2,3]);return {...q,order};}),
     B:{photos:simShuffle(bPhotos).map((p,i)=>({...p,letter:'ABCDEF'[i]})),items:bItems},
     C:simShuffle(cItems),
-    D:SIM_D.map(v=>{const block=v[Math.floor(Math.random()*v.length)];return {...block,items:simShuffle(block.items)};}),
+    D:SIM_D.map(v=>{const block=simDToHanzi(v[Math.floor(Math.random()*v.length)]);return {...block,items:simShuffle(block.items)};}),
     E:simShuffle(SIM_E).slice(0,5).map(e=>({...e,shuffled:simShuffle(e.t.map((w,i)=>({w,i}))),picked:[]})),
     F:simShuffle(SIM_F).slice(0,5)
   };
@@ -1484,7 +1493,7 @@ function renderSim(){
   const C=sim.C.map((c,n)=>`<div class="sim-item" id="simC-${n}"><div class="sim-row"><b>${n+1}.</b><span class="sim-pic">${c.show}</span><button class="small-btn" type="button" onclick="simSay('${simJs(c.zh)}')">🔊 Escuchar</button>
     <label class="sim-opt"><input type="radio" name="simC${n}" value="1"> ✓</label><label class="sim-opt"><input type="radio" name="simC${n}" value="0"> ✗</label></div><div class="sim-fb"></div></div>`).join('');
   const D=sim.D.map((blk,b)=>`<div class="sim-bank"><strong class="small">Bloque ${b+1} · palabras:</strong> ${blk.words.map(w=>`<span class="word-chip">${escapeHTML(w)}</span>`).join('')}</div>`+
-    blk.items.map((it,n)=>{const parts=it.py.split('___');return `<div class="sim-item" id="simD-${b}-${n}"><div class="sim-row"><b>${n+1}.</b><span class="sim-grow">${escapeHTML(parts[0])}<select aria-label="Hueco ${n+1}"><option value="">____</option>${blk.words.map(w=>`<option>${escapeHTML(w)}</option>`).join('')}</select>${escapeHTML(parts[1]||'')}</span></div><div class="sim-fb"></div></div>`;}).join('')).join('');
+    blk.items.map((it,n)=>{const parts=it.gap.split('___');return `<div class="sim-item" id="simD-${b}-${n}"><div class="sim-row"><b>${n+1}.</b><span class="sim-grow sim-zh" lang="zh-Hans">${escapeHTML(parts[0])}<select aria-label="Hueco ${n+1}"><option value="">____</option>${blk.words.map(w=>`<option>${escapeHTML(w)}</option>`).join('')}</select>${escapeHTML(parts[1]||'')}</span></div><div class="sim-fb"></div></div>`;}).join('')).join('');
   const E=sim.E.map((e,n)=>`<div class="sim-item" id="simE-${n}"><div class="sim-row"><b>${n+1}.</b><div class="sim-chips">${e.shuffled.map((t,k)=>`<button class="sim-chip" type="button" data-k="${k}" onclick="simPick(${n},${k})">${escapeHTML(t.w)}</button>`).join('')}</div></div>
     <div class="sim-answer"><span class="sim-zh" id="simE-out-${n}"></span><button class="small-btn" type="button" onclick="simUndo(${n})">↩ Borrar</button></div>
     <input class="sim-input" type="text" placeholder="Tu traducción al español" aria-label="Traducción ${n+1}"><div class="sim-fb"></div></div>`).join('');
@@ -1518,7 +1527,7 @@ function simCheck(id){
   if(id==='C')sim.C.forEach((c,n)=>{total++;const v=simRadio(`simC${n}`);const good=v!==null&&(v==='1')===c.ok;if(good)ok++;
     simMark(document.getElementById(`simC-${n}`),good,`${good?'✓':'✗'} Era ${c.ok?'✓ (coincide)':'✗ (no coincide)'}: <span class="sim-zh">${escapeHTML(c.zh)}</span> · <span class="small muted">${escapeHTML(c.es)}</span>`);});
   if(id==='D')sim.D.forEach((blk,b)=>blk.items.forEach((it,n)=>{total++;const el=document.getElementById(`simD-${b}-${n}`);const v=el.querySelector('select').value;const good=v===it.ok;if(good)ok++;
-    simMark(el,good,`${good?'✓':'✗'} <b>${escapeHTML(it.ok)}</b> · <span class="sim-zh">${escapeHTML(it.zh)}</span> · <span class="small muted">${escapeHTML(it.es)}</span>`);}));
+    simMark(el,good,`${good?'✓':'✗'} <b class="sim-zh">${escapeHTML(it.ok)}</b> · <span class="sim-zh">${escapeHTML(it.zh)}</span> · <span class="small">${escapeHTML(it.py.replace('___',Object.keys(SIM_D_HZ).find(k=>SIM_D_HZ[k]===it.ok)||''))}</span> · <span class="small muted">${escapeHTML(it.es)}</span>`);}));
   if(id==='E')sim.E.forEach((e,n)=>{total++;const built=e.picked.map(k=>e.shuffled[k].w).join('');const good=e.ok.includes(built);if(good)ok++;
     const tr=document.querySelector(`#simE-${n} .sim-input`).value.trim();
     simMark(document.getElementById(`simE-${n}`),good,`${good?'✓':'✗'} <span class="sim-zh">${escapeHTML(e.ok[0])}。</span> <i>${escapeHTML(e.py)}</i><br>Traducción: <b>${escapeHTML(e.es)}</b>${tr?`<br><span class="small muted">Tu traducción: ${escapeHTML(tr)} (compárala tú)</span>`:''}`);});
