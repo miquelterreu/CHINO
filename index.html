@@ -1384,7 +1384,7 @@ function renderSim(){
   const A=sim.A.map((q,n)=>`<div class="sim-item" id="simA-${n}"><div class="sim-row"><b>${n+1}.</b><button class="small-btn" type="button" onclick="simSay('${simJs(q.audio)}')">🔊 Escuchar pregunta</button></div>
     <div class="sim-opts">${q.order.map((o,k)=>`<label class="sim-opt"><input type="radio" name="simA${n}" value="${o}"> <span>${L[k]}) <span class="sim-zh">${escapeHTML(q.opts[o])}</span></span></label>`).join('')}</div><div class="sim-fb"></div></div>`).join('');
   const B=`<div class="sim-photos">${sim.B.photos.map(p=>`<div class="sim-photo"><span class="sim-letter">${p.letter}</span><span class="emoji">${p.emoji}</span></div>`).join('')}</div>`+
-    sim.B.items.map((it,n)=>`<div class="sim-item sim-row" id="simB-${n}"><b>${n+1}.</b><span class="sim-zh sim-grow">${escapeHTML(it.zh)}</span><select aria-label="Foto de la frase ${n+1}"><option value="">—</option>${sim.B.photos.map(p=>`<option>${p.letter}</option>`).join('')}</select><div class="sim-fb"></div></div>`).join('');
+    sim.B.items.map((it,n)=>`<div class="sim-item sim-row" id="simB-${n}"><b>${n+1}.</b><button class="small-btn" type="button" onclick="simSay('${simJs(it.zh)}')">🔊 Escuchar frase</button><span class="sim-grow"></span><select aria-label="Foto de la frase ${n+1}"><option value="">—</option>${sim.B.photos.map(p=>`<option>${p.letter}</option>`).join('')}</select><div class="sim-fb"></div></div>`).join('');
   const C=sim.C.map((c,n)=>`<div class="sim-item" id="simC-${n}"><div class="sim-row"><b>${n+1}.</b><span class="sim-pic">${c.show}</span><button class="small-btn" type="button" onclick="simSay('${simJs(c.zh)}')">🔊 Escuchar</button>
     <label class="sim-opt"><input type="radio" name="simC${n}" value="1"> ✓</label><label class="sim-opt"><input type="radio" name="simC${n}" value="0"> ✗</label></div><div class="sim-fb"></div></div>`).join('');
   const D=sim.D.map((blk,b)=>`<div class="sim-bank"><strong class="small">Bloque ${b+1} · palabras:</strong> ${blk.words.map(w=>`<span class="word-chip">${escapeHTML(w)}</span>`).join('')}</div>`+
@@ -1397,7 +1397,7 @@ function renderSim(){
   const sec=(id,title,help,html)=>`<div class="card sim-ex" id="sim-${id}"><div class="kicker">Ejercicio ${id}</div><h3 class="sim-title">${title}</h3><p class="muted small">${help}</p>${html}<button class="action-btn primary sim-check" type="button" onclick="simCheck('${id}')">Comprobar ejercicio ${id}</button><div class="sim-score" id="sim-score-${id}"></div></div>`;
   box.innerHTML=
     sec('A','Escucha la pregunta y elige la respuesta','Pulsa 🔊 y marca a, b, c o d.',A)+
-    sec('B','Une cada frase con su foto','Elige la letra de la foto que corresponde a cada frase. Sobra una foto.',B)+
+    sec('B','Escucha y une cada frase con su foto','La frase solo se oye, como en el examen. Elige la letra de la foto que corresponde. Sobra una foto.',B)+
     sec('C','Escucha y mira la imagen','¿La frase coincide con la imagen? Marca ✓ o ✗.',C)+
     sec('D','Rellena los huecos','Dos bloques de 5 palabras. Cada palabra se usa una vez.',D)+
     sec('E','Ordena los caracteres y traduce','Pulsa las palabras en orden para formar la frase. Después escribe la traducción.',E)+
@@ -1418,7 +1418,7 @@ function simCheck(id){
   if(id==='A')sim.A.forEach((q,n)=>{total++;const v=simRadio(`simA${n}`);const good=v!==null&&Number(v)===q.ok;if(good)ok++;
     simMark(document.getElementById(`simA-${n}`),good,`${good?'✓':'✗'} <span class="sim-zh">${escapeHTML(q.audio)}</span> → <span class="sim-zh">${escapeHTML(q.opts[q.ok])}</span><br><span class="small muted">${escapeHTML(q.es)}</span>`);});
   if(id==='B')sim.B.items.forEach((it,n)=>{total++;const el=document.getElementById(`simB-${n}`);const v=el.querySelector('select').value;const right=sim.B.photos.find(p=>p.zh===it.zh).letter;const good=v===right;if(good)ok++;
-    simMark(el,good,`${good?'✓':'✗'} Foto ${right} · <span class="small muted">${escapeHTML(it.es)}</span>`);});
+    simMark(el,good,`${good?'✓':'✗'} Foto ${right} · <span class="sim-zh" lang="zh-Hans">${escapeHTML(it.zh)}</span> · <span class="small muted">${escapeHTML(it.es)}</span>`);});
   if(id==='C')sim.C.forEach((c,n)=>{total++;const v=simRadio(`simC${n}`);const good=v!==null&&(v==='1')===c.ok;if(good)ok++;
     simMark(document.getElementById(`simC-${n}`),good,`${good?'✓':'✗'} Era ${c.ok?'✓ (coincide)':'✗ (no coincide)'}: <span class="sim-zh">${escapeHTML(c.zh)}</span> · <span class="small muted">${escapeHTML(c.es)}</span>`);});
   if(id==='D')sim.D.forEach((blk,b)=>blk.items.forEach((it,n)=>{total++;const el=document.getElementById(`simD-${b}-${n}`);const v=el.querySelector('select').value;const good=v===it.ok;if(good)ok++;
