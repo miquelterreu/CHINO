@@ -132,6 +132,14 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .story-zh { font-size: 19px; font-weight: 800; }
 .story-py { color: var(--blue); font-size: 12px; margin-top: 3px; }
 .story-es { color: var(--muted); font-size: 12px; margin-top: 3px; }
+.zh-word { cursor: pointer; border-radius: 5px; padding: 0 1px; transition: background .15s; }
+.zh-word:hover, .zh-word:focus-visible { background: rgba(31,77,67,.09); outline: none; }
+.zh-word.on { background: rgba(31,77,67,.16); }
+.word-pop { position: absolute; z-index: 60; max-width: 260px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow), 0 10px 30px -12px rgba(23,46,41,.35); padding: 10px 12px; }
+.word-pop .wp-zh { font-size: 22px; font-weight: 850; }
+.word-pop .wp-py { color: var(--blue); font-size: 13px; margin-top: 2px; }
+.word-pop .wp-es { font-size: 14px; margin-top: 4px; }
+.word-pop .wp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .audio-btn { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); color: var(--blue); }
 .audio-btn:hover { border-color: var(--blue); }
 .action-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
@@ -403,7 +411,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
     </section>
 
     <section class="section" id="sec-stories">
-      <div class="section-heading"><div><h2>📚 Diálogos e historias</h2><p>Escucha cada línea y cambia lo que quieres ver en pantalla.</p></div></div>
+      <div class="section-heading"><div><h2>📚 Diálogos e historias</h2><p>Escucha cada línea y cambia lo que quieres ver en pantalla. Toca una palabra en chino para ver su traducción.</p></div></div>
       <div class="mode-row">
         <button class="mode-btn active" id="vm-all" type="button" onclick="setStoryMode('all',this)">Todo</button><button class="mode-btn" id="vm-hz" type="button" onclick="setStoryMode('hz',this)">Caracteres</button><button class="mode-btn" id="vm-py" type="button" onclick="setStoryMode('py',this)">Pinyin</button><button class="mode-btn" id="vm-es" type="button" onclick="setStoryMode('es',this)">Español</button>
       </div>
@@ -943,10 +951,61 @@ function renderStories(){
 }
 function renderStoryLines(id,lines){
   const box=document.getElementById(id);box.innerHTML=lines.map((line,i)=>{
-    let body='';if(storyMode==='all'||storyMode==='hz')body+=`<div class="story-zh">${escapeHTML(line.zh)}</div>`;if(storyMode==='all'||storyMode==='py')body+=`<div class="story-py">${escapeHTML(line.py)}</div>`;if(storyMode==='all'||storyMode==='es')body+=`<div class="story-es">${escapeHTML(line.es)}</div>`;
+    let body='';if(storyMode==='all'||storyMode==='hz')body+=`<div class="story-zh" lang="zh-Hans">${zhTappable(line.zh)}</div>`;if(storyMode==='all'||storyMode==='py')body+=`<div class="story-py">${escapeHTML(line.py)}</div>`;if(storyMode==='all'||storyMode==='es')body+=`<div class="story-es">${escapeHTML(line.es)}</div>`;
     return `<div class="story-line"><div class="story-line-content">${body}</div><button class="audio-btn" type="button" aria-label="Escuchar línea ${i+1}" onclick="speakLine('${id}',${i})">▶</button></div>`;
   }).join('');
 }
+// Tocar una palabra de los diálogos: se busca en el vocabulario de todos los temas (primero el tema activo).
+// Se toma la palabra más larga que exista (así 姐姐 sale entera y no carácter a carácter).
+const EXTRA_GLOSS=[
+  {hz:'王朋',py:'Wáng Péng',es:'Wang Peng (nombre)'},{hz:'李友',py:'Lǐ Yǒu',es:'Li You (nombre)'},
+  {hz:'高文中',py:'Gāo Wénzhōng',es:'Gao Wenzhong (nombre)'},{hz:'白英爱',py:'Bái Yīng\'ài',es:'Bai Ying\'ai (nombre)'},
+  {hz:'小音',py:'Xiǎoyīn',es:'Xiaoyin (nombre de Gao Xiaoyin)'},
+  {hz:'你们',py:'nǐmen',es:'Vosotros; ustedes'},{hz:'他们',py:'tāmen',es:'Ellos'},{hz:'们',py:'men',es:'Sufijo de plural (personas)'},
+  {hz:'有空儿',py:'yǒu kòngr',es:'Tener tiempo libre'},{hz:'有事儿',py:'yǒu shìr',es:'Tener algo que hacer; estar ocupado'},
+  {hz:'事儿',py:'shìr',es:'Asunto; cosa que hacer'},{hz:'事',py:'shì',es:'Asunto; cosa'},
+  {hz:'只',py:'zhǐ',es:'Solo; solamente'},{hz:'考',py:'kǎo',es:'Hacer un examen; examinar'},
+  {hz:'一',py:'yī',es:'Uno'},{hz:'二',py:'èr',es:'Dos'},{hz:'三',py:'sān',es:'Tres'},{hz:'四',py:'sì',es:'Cuatro'},
+  {hz:'六',py:'liù',es:'Seis'},{hz:'十',py:'shí',es:'Diez'}];
+let zhLookup=null,zhLookupTheme=null,zhMaxLen=1;
+function zhForms(hz){const full=hz.replace(/[()（）]/g,'');const short=hz.replace(/\([^)]*\)|（[^）]*）/g,'');return [...new Set([full,short])].filter(Boolean);}
+function getZhLookup(){
+  if(zhLookup&&zhLookupTheme===currentTheme)return zhLookup;
+  zhLookup=new Map();zhLookupTheme=currentTheme;
+  const order=[currentTheme,...THEMES.filter(t=>t!==currentTheme)];
+  order.forEach(t=>getVocab(t).forEach(w=>zhForms(w.hz).forEach(f=>{if(!zhLookup.has(f))zhLookup.set(f,{hz:w.hz,py:w.py,es:w.es});})));
+  EXTRA_GLOSS.forEach(w=>{if(!zhLookup.has(w.hz))zhLookup.set(w.hz,w);});
+  zhMaxLen=Math.max(...[...zhLookup.keys()].map(k=>k.length));
+  return zhLookup;
+}
+function zhTappable(text){
+  const dict=getZhLookup();let out='',i=0;
+  while(i<text.length){
+    if(!/[一-鿿]/.test(text[i])){out+=escapeHTML(text[i]);i++;continue;}
+    let k=Math.min(zhMaxLen,text.length-i);while(k>1&&!dict.has(text.substr(i,k)))k--;
+    const w=text.substr(i,k);
+    out+=`<span class="zh-word" role="button" tabindex="0" data-w="${escapeHTML(w)}">${escapeHTML(w)}</span>`;i+=k;
+  }
+  return out;
+}
+function closeWordPop(){document.querySelectorAll('.word-pop').forEach(p=>p.remove());document.querySelectorAll('.zh-word.on').forEach(e=>e.classList.remove('on'));}
+function showWordPop(el){
+  const wasOn=el.classList.contains('on');closeWordPop();if(wasOn)return;
+  const w=el.dataset.w;const e=getZhLookup().get(w);
+  const pop=document.createElement('div');pop.className='word-pop';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Traducción de '+w);
+  pop.innerHTML=e
+    ?`<div class="wp-row"><div class="wp-zh" lang="zh-Hans">${escapeHTML(w)}</div><button class="audio-btn" type="button" aria-label="Escuchar ${escapeHTML(w)}">▶</button></div><div class="wp-py">${escapeHTML(e.py)}</div><div class="wp-es">${escapeHTML(e.es)}</div>`
+    :`<div class="wp-row"><div class="wp-zh" lang="zh-Hans">${escapeHTML(w)}</div><button class="audio-btn" type="button" aria-label="Escuchar ${escapeHTML(w)}">▶</button></div><div class="wp-es muted">Este carácter no está en el vocabulario de los temas.</div>`;
+  pop.querySelector('button').onclick=ev=>{ev.stopPropagation();speak(w);};
+  document.body.appendChild(pop);el.classList.add('on');
+  const r=el.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;
+  let left=r.left+window.scrollX+r.width/2-pw/2;left=Math.max(window.scrollX+8,Math.min(left,window.scrollX+document.documentElement.clientWidth-pw-8));
+  let top=r.bottom+window.scrollY+6;if(r.bottom+ph+12>window.innerHeight&&r.top>ph+12)top=r.top+window.scrollY-ph-6;
+  pop.style.left=left+'px';pop.style.top=top+'px';
+}
+document.addEventListener('click',ev=>{const w=ev.target.closest('.zh-word');if(w){showWordPop(w);return;}if(!ev.target.closest('.word-pop'))closeWordPop();});
+document.addEventListener('keydown',ev=>{const w=ev.target.closest&&ev.target.closest('.zh-word');if(w&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();showWordPop(w);}if(ev.key==='Escape')closeWordPop();});
+window.addEventListener('resize',closeWordPop);
 function getStoryData(which){if(currentTheme===5)return which===1?TEXT_TEMA5_1:TEXT_TEMA5_2;if(which===1)return TEXT_TEMA6_1;if(which===2)return TEXT_TEMA6_2;return TEXT_TEMA6_3;}
 function speakLine(id,index){const which=id==='story1-list'?1:(id==='story2-list'?2:3);const line=getStoryData(which)[index];if(line)speak(line.zh);}
 function playStory(which){const lines=getStoryData(which);speak(lines.map(l=>l.zh).join('。'));}
