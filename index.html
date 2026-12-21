@@ -206,6 +206,15 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .grammar-example strong { display: block; font-size: 17px; }
 .grammar-example .py { color: var(--blue); font-size: 12px; }
 .grammar-example .es { color: var(--muted); font-size: 12px; }
+.time-label { font-size: 12px; font-weight: 800; color: var(--muted); margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .04em; }
+.time-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.time-chip { padding: 10px; background: var(--sunken); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; text-align: center; font: inherit; color: inherit; }
+.time-chip:hover, .time-chip:focus-visible { border-color: var(--forest); outline: none; }
+.time-chip.now { background: rgba(31,77,67,.1); border-color: var(--forest); }
+.time-chip strong { display: block; font-size: 18px; }
+.time-chip .py { display: block; color: var(--blue); font-size: 12px; }
+.time-chip .es { display: block; color: var(--muted); font-size: 12px; }
+.time-hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
 .modal { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(16,41,31,.5); padding: 18px; align-items: center; justify-content: center; }
 .modal.open { display: flex; }
 .modal-panel { width: min(540px,100%); max-height: 85vh; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px; position: relative; }
@@ -1011,6 +1020,11 @@ function speakLine(id,index){const which=id==='story1-list'?1:(id==='story2-list
 function playStory(which){const lines=getStoryData(which);speak(lines.map(l=>l.zh).join('。'));}
 
 function grammarCard(title,description,examples){return `<article class="story-card"><h3 class="story-title">${title}</h3><p class="muted small">${description}</p>${examples.map(e=>`<div class="grammar-example" role="button" tabindex="0" onclick="speak('${e.zh.replace(/'/g,"\\'")}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();speak('${e.zh.replace(/'/g,"\\'")}')}"><strong>${escapeHTML(e.zh)}</strong><div class="py">${escapeHTML(e.py)}</div><div class="es">${escapeHTML(e.es)} · 🔊</div></div>`).join('')}</article>`;}
+// Tarjeta con las series de tiempo del libro (pasado → futuro). Cada casilla se puede escuchar.
+function timeSeriesCard(title,description,rows,hint){
+  const chip=([zh,py,es,now])=>`<button class="time-chip${now?' now':''}" type="button" onclick="speak('${zh.replace(/'/g,"\\'")}')"><strong lang="zh-Hans">${escapeHTML(zh)}</strong><span class="py">${escapeHTML(py)}</span><span class="es">${escapeHTML(es)}</span></button>`;
+  return `<article class="story-card"><h3 class="story-title">${title}</h3><p class="muted small">${description}</p>${rows.map(r=>`<div class="time-label">${escapeHTML(r.label)}</div><div class="time-row">${r.items.map(chip).join('')}</div>`).join('')}${hint?`<p class="time-hint">${hint}</p>`:''}</article>`;
+}
 function renderGrammar(){
   const box=document.getElementById('gram-content-box');
   if(currentTheme===5){box.innerHTML=
@@ -1067,7 +1081,30 @@ function renderGrammar(){
     grammarCard('21. 见面 (jiàn miàn): quedar, verse','面 significa «cara»: 见面 es literalmente «verse la cara». Es un verbo separable: la persona va antes con 跟 (跟你见面), nunca detrás (✗ 见面你).',[
       {zh:'我想跟你见面。',py:'Wǒ xiǎng gēn nǐ jiàn miàn.',es:'Quiero quedar contigo.'},{zh:'我也想。',py:'Wǒ yě xiǎng.',es:'Yo también quiero.'}])+
     grammarCard('22. 回来 (huí lai) frente a 回去 (huí qu)','回来 = volver aquí (hacia donde está quien habla). 回去 = volver allí (alejándose). Con 以后: acción + 以后, + 要 + 回来 para decir lo que harás después.',[
-      {zh:'你什么时候回去？',py:'Nǐ shénme shíhou huí qu?',es:'¿Cuándo vuelves allí?'},{zh:'我跟李友见面以后，我要回来。',py:'Wǒ gēn Lǐ Yǒu jiàn miàn yǐhòu, wǒ yào huí lai.',es:'Después de quedar con Li You, volveré aquí.'}]);
+      {zh:'你什么时候回去？',py:'Nǐ shénme shíhou huí qu?',es:'¿Cuándo vuelves allí?'},{zh:'我跟李友见面以后，我要回来。',py:'Wǒ gēn Lǐ Yǒu jiàn miàn yǐhòu, wǒ yào huí lai.',es:'Después de quedar con Li You, volveré aquí.'}])+
+    '<h3 class="notes-heading">📖 Del libro (Lección 6): expresiones de tiempo</h3>'+
+    grammarCard('23. 年 / 天 frente a 月 / 星期: ¿lleva 个 o no?','年 (año) y 天 (día) funcionan también como clasificador, así que van directamente detrás del número. 月 (mes) y 星期 (semana) necesitan 个 en medio. ¡Ojo! 一个月 es «un mes», pero 一月 es «enero».',[
+      {zh:'一年',py:'yì nián',es:'Un año (sin 个).'},{zh:'五天',py:'wǔ tiān',es:'Cinco días (sin 个).'},{zh:'一个月',py:'yí ge yuè',es:'Un mes (con 个).'},{zh:'三个星期',py:'sān ge xīngqī',es:'Tres semanas (con 个).'},
+      {zh:'一个星期以后',py:'yí ge xīngqī yǐhòu',es:'Dentro de una semana / una semana después.'},{zh:'一个月以后',py:'yí ge yuè yǐhòu',es:'Dentro de un mes / un mes después.'},{zh:'一月',py:'yīyuè',es:'Enero (¡no «un mes»!).'}])+
+    timeSeriesCard('24. Semana y mes: 上 = pasado, 下 = futuro','Para semanas y meses se usa 上 («arriba») para el pasado y 下 («abajo») para el futuro. Con 月 el 个 es obligatorio; con 星期 se puede quitar (下个星期 = 下星期). Nunca se dice ✗ 上月 ni ✗ 下月.',[
+      {label:'Mes (月)',items:[['上上个月','shàng shàng ge yuè','Hace dos meses'],['上个月','shàng ge yuè','El mes pasado'],['这个月','zhè ge yuè','Este mes',1],['下个月','xià ge yuè','El mes que viene'],['下下个月','xià xià ge yuè','Dentro de dos meses']]},
+      {label:'Semana (星期)',items:[['上上个星期','shàng shàng ge xīngqī','Hace dos semanas'],['上个星期','shàng ge xīngqī','La semana pasada'],['这个星期','zhè ge xīngqī','Esta semana',1],['下个星期','xià ge xīngqī','La semana que viene'],['下下个星期','xià xià ge xīngqī','Dentro de dos semanas']]}],
+      'Toca una casilla para escucharla. Truco: imagina un calendario colgado en la pared; lo de arriba (上) ya pasó y lo de abajo (下) está por venir.')+
+    timeSeriesCard('25. Día y año: 前 = pasado, 后 = futuro','天 y 年 forman dos series paralelas con 前 (antes) y 后 (después). Solo hay dos excepciones que no siguen el patrón: 昨天 (ayer) y 去年 (el año pasado).',[
+      {label:'Día (天)',items:[['大前天','dàqiántiān','Hace tres días'],['前天','qiántiān','Anteayer'],['昨天','zuótiān','Ayer ⚠️ excepción'],['今天','jīntiān','Hoy',1],['明天','míngtiān','Mañana'],['后天','hòutiān','Pasado mañana'],['大后天','dàhòutiān','Dentro de tres días']]},
+      {label:'Año (年)',items:[['大前年','dàqiánnián','Hace tres años'],['前年','qiánnián','Hace dos años'],['去年','qùnián','El año pasado ⚠️ excepción'],['今年','jīnnián','Este año',1],['明年','míngnián','El año que viene'],['后年','hòunián','Dentro de dos años'],['大后年','dàhòunián','Dentro de tres años']]}],
+      'Fíjate: 明天 / 明年 (mañana / el año que viene) y 后天 / 后年 (pasado mañana / dentro de dos años) siguen el mismo patrón.')+
+    grammarCard('26. Dónde va el tiempo en la frase','La expresión de tiempo va antes del verbo: detrás del sujeto o al principio de la frase, nunca al final como en español. Si hay varias, se ordenan de lo más grande a lo más pequeño (año → mes → semana → día → hora). «Después de las 4» es 四点以后 y «antes del lunes» es 星期一以前: el orden es al revés que en español.',[
+      {zh:'我下个星期要考中文。',py:'Wǒ xià ge xīngqī yào kǎo Zhōngwén.',es:'La semana que viene tengo examen de chino.'},{zh:'明年我要去中国。',py:'Míngnián wǒ yào qù Zhōngguó.',es:'El año que viene voy a ir a China.'},{zh:'上个月我很忙。',py:'Shàng ge yuè wǒ hěn máng.',es:'El mes pasado estuve muy ocupado/a.'},{zh:'明年二月你可以来吗？',py:'Míngnián èryuè nǐ kěyǐ lái ma?',es:'¿Puedes venir en febrero del año que viene? (año → mes).'},{zh:'下个星期三晚上我有空儿。',py:'Xià ge xīngqīsān wǎnshang wǒ yǒu kòngr.',es:'El miércoles de la semana que viene por la noche tengo tiempo (semana → día → parte del día).'},{zh:'明天四点以后我才有空儿。',py:'Míngtiān sì diǎn yǐhòu wǒ cái yǒu kòngr.',es:'Mañana no tengo tiempo hasta después de las cuatro.'},{zh:'星期一以前',py:'xīngqīyī yǐqián',es:'Antes del lunes.'}])+
+    '<h3 class="notes-heading">📖 Del libro (Lección 6): notas de lengua</h3>'+
+    grammarCard('27. 几点 frente a 什么时候, y 有时间 (no 有时候)','几点 pregunta una hora concreta («¿a qué hora?»). 什么时候 pregunta el momento en general («¿cuándo?»). «Tener tiempo libre» es 有时间 o 有空儿; nunca ✗ 有时候, que significa «a veces».',[
+      {zh:'你几点有空儿？',py:'Nǐ jǐ diǎn yǒu kòngr?',es:'¿A qué hora tienes tiempo?'},{zh:'您什么时候有空儿？',py:'Nín shénme shíhou yǒu kòngr?',es:'¿Cuándo tiene usted tiempo?'},{zh:'老师，今天下午您有时间吗？',py:'Lǎoshī, jīntiān xiàwǔ nín yǒu shíjiān ma?',es:'Profesora, ¿tiene tiempo esta tarde?'}])+
+    grammarCard('28. 吧 (ba) frente a 吗 (ma)','Las dos van al final de una pregunta. Con 吧 crees que ya sabes la respuesta y solo lo confirmas («¿verdad?»). Con 吗 no lo sabes.',[
+      {zh:'你是李友吧？',py:'Nǐ shì Lǐ Yǒu ba?',es:'Eres Li You, ¿verdad? (creo que sí).'},{zh:'你是李友吗？',py:'Nǐ shì Lǐ Yǒu ma?',es:'¿Eres Li You? (no estoy seguro/a).'}])+
+    grammarCard('29. 进来 / 进去 y 回来 / 回去: 来 hacia mí, 去 lejos de mí','来 y 去 van detrás de verbos como 进 (entrar) y 回 (volver). 来 indica que el movimiento se acerca a quien habla y 去 que se aleja.',[
+      {zh:'你什么时候回来？',py:'Nǐ shénme shíhou huí lai?',es:'¿Cuándo vuelves (aquí)?'},{zh:'进来。',py:'Jìn lai.',es:'Pasa / entra (aquí, donde estoy yo).'},{zh:'快进去吧！',py:'Kuài jìn qu ba!',es:'¡Entra (allí) rápido!'},{zh:'我六点回去。',py:'Wǒ liù diǎn huí qu.',es:'Vuelvo (allí, a casa) a las seis.'}])+
+    grammarCard('30. 问 frente a 请, 节 frente a 门, y cómo responder a 谢谢','问 es preguntar (pedir información) y 请 es invitar o pedir un favor. Las clases: 门 cuenta asignaturas y 节 cuenta sesiones de clase. Si te dan las gracias, responde 不谢 o 别客气; no 没问题, que es «no hay problema» cuando alguien te pide algo.',[
+      {zh:'我问她一个问题。',py:'Wǒ wèn tā yí ge wèntí.',es:'Le hago una pregunta.'},{zh:'我请她跳舞。',py:'Wǒ qǐng tā tiào wǔ.',es:'La invito a bailar.'},{zh:'三门课',py:'sān mén kè',es:'Tres asignaturas.'},{zh:'三节课',py:'sān jié kè',es:'Tres sesiones de clase.'},{zh:'谢谢您。——别客气。',py:'Xièxie nín. — Bié kèqi.',es:'Gracias. — De nada.'}]);
   }
 }
 
