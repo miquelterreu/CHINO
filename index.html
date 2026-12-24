@@ -338,6 +338,8 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   #fl-tarjeta .tanda-botones { background: var(--bg); }
   .fr-es { scroll-margin-top: 84px; }
 }
+/* Aviso cuando un audio no se puede cargar */
+.audio-notice{position:fixed;z-index:10000;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:min(380px,calc(100% - 24px));margin:0;box-shadow:0 8px 24px rgba(23,63,50,.18)}
 </style>
 </head>
 <body>
@@ -1082,7 +1084,7 @@ document.addEventListener('keydown',ev=>{const w=ev.target.closest&&ev.target.cl
 window.addEventListener('resize',closeWordPop);
 function getStoryData(which){if(currentTheme===5)return which===1?TEXT_TEMA5_1:TEXT_TEMA5_2;if(which===1)return TEXT_TEMA6_1;if(which===2)return TEXT_TEMA6_2;return TEXT_TEMA6_3;}
 function speakLine(id,index){const which=id==='story1-list'?1:(id==='story2-list'?2:3);const line=getStoryData(which)[index];if(line)speak(line.zh);}
-function playStory(which){const lines=getStoryData(which);speak(lines.map(l=>l.zh).join('。'));}
+function playStory(which){speak(getStoryData(which).map(l=>l.zh));}
 
 function grammarCard(title,description,examples){return `<article class="story-card"><h3 class="story-title">${title}</h3><p class="muted small">${description}</p>${examples.map(e=>`<div class="grammar-example" role="button" tabindex="0" onclick="speak('${e.zh.replace(/'/g,"\\'")}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();speak('${e.zh.replace(/'/g,"\\'")}')}"><strong>${escapeHTML(e.zh)}</strong><div class="py">${escapeHTML(e.py)}</div><div class="es">${escapeHTML(e.es)} · 🔊</div></div>`).join('')}</article>`;}
 // Tarjeta con las series de tiempo del libro (pasado → futuro). Cada casilla se puede escuchar.
@@ -1284,13 +1286,24 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 </script>
 
-<script id="aprueba-chino-audio-mobile-v1">
+<script id="aprueba-chino-audio-v2">
+// Todos los audios son grabaciones de la misma profesora (VoiceStudio): la web ya no usa la voz del ordenador.
+// audio/manifest.json dice qué archivo MP3 corresponde a cada texto en chino.
 (() => {
   "use strict";
+  const PAUSA = 350;                 // milisegundos entre una frase y la siguiente
+  const player = new Audio();        // un solo reproductor: el iPhone solo deja encadenar audios si es siempre el mismo
+  player.preservesPitch = true;
+  let files = null;                  // lista de audios (null = todavía no ha cargado)
+  let turn = 0;                      // cada vez que se pulsa un audio, el anterior deja de sonar
+  let notice = null;
 
-  const synth = window.speechSynthesis;
-  let active;
-  let notice;
+  function loadList() {
+    return fetch("audio/manifest.json", { cache: "no-cache" })
+      .then(r => { if (!r.ok) throw new Error("manifest " + r.status); return r.json(); })
+      .then(data => { files = data; });
+  }
+  loadList().catch(() => {});        // si falla, se vuelve a intentar al pulsar un audio
 
   function clearNotice() {
     if (notice) notice.remove();
@@ -1300,133 +1313,65 @@ document.addEventListener('DOMContentLoaded',()=>{
   function showNotice(message, retry) {
     clearNotice();
     notice = document.createElement("aside");
-    notice.style.cssText = "position:fixed;z-index:10000;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:min(380px,calc(100% - 24px));padding:14px;border:1px solid #666;border-radius:12px;background:#18181c;color:#fff;font:16px/1.45 system-ui;box-shadow:0 4px 16px #0008";
+    notice.className = "card audio-notice";
     const status = document.createElement("div");
     status.setAttribute("role", "status");
-    notice.append(status);
-    if (retry) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = "Reintentar audio";
-      button.onclick = retry;
-      button.style.cssText = "margin:8px 8px 0 0;min-height:44px;padding:6px 10px;font:inherit";
-      notice.append(button);
-    }
-    const close = document.createElement("button");
-    close.type = "button";
-    close.textContent = "Cerrar";
-    close.onclick = clearNotice;
-    close.style.cssText = "margin-top:8px;min-height:44px;padding:6px 10px;font:inherit";
-    notice.append(close);
+    const row = document.createElement("div");
+    row.className = "action-row";
+    notice.append(status, row);
+    const button = (label, action) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "small-btn";
+      b.textContent = label;
+      b.onclick = action;
+      row.append(b);
+    };
+    if (retry) button("Reintentar audio", retry);
+    button("Cerrar", clearNotice);
     document.body.append(notice);
     status.textContent = message;
   }
 
-  function stop() {
-    if (active) clearTimeout(active.watchdog);
-    active = null;
-    if (synth.speaking || synth.pending || synth.paused) synth.cancel();
-  }
-
-  function play(text, times = 1, useSystemVoice = false) {
-    if (typeof text !== "string" || !text.trim()) return;
-    if (!synth || typeof window.SpeechSynthesisUtterance !== "function") {
-      showNotice("Abre la web publicada en Safari o Chrome para usar el audio.");
-      return;
-    }
-
-    stop();
+  // text puede ser una frase o una lista de frases (para escuchar un diálogo entero, línea a línea).
+  window.speak = function (text, times = 1) {
+    const lines = (Array.isArray(text) ? text : [text]).map(t => String(t ?? "").trim()).filter(Boolean);
+    if (!lines.length) return;
+    const mine = ++turn;
+    const rate = window.__audioRate || 1;
+    player.pause();
     clearNotice();
-    const voices = synth.getVoices();
-    const lang = voice => voice.lang.toLowerCase().replace(/_/g, "-");
-    const mandarin = voices.find(v => lang(v) === "zh-cn")
-      || voices.find(v => /^(?:cmn(?:-|$)|zh-hans(?:-|$))/.test(lang(v)))
-      || voices.find(v => lang(v) === "zh-tw")
-      || voices.find(v => lang(v) === "zh");
-    const voice = useSystemVoice ? null : mandarin;
 
-    const session = { queue: [], watchdog: null };
-    active = session;
-
-    function fail() {
-      if (active !== session) return;
-      stop();
-      showNotice(
-        "El navegador no ha podido iniciar la voz. Comprueba el volumen y que el dispositivo tenga una voz de mandarín disponible.",
-        () => play(text, times, Boolean(voice))
-      );
-    }
-
-    const repetitions = Math.max(1, Math.min(10, Math.floor(Number(times)) || 1));
-    for (let i = 0; i < repetitions; i++) {
-      const utterance = new SpeechSynthesisUtterance(text);
-      if (voice) utterance.voice = voice;
-      utterance.lang = voice?.lang || "zh-CN";
-      utterance.rate = 0.82 * (window.__audioRate || 1);
-      utterance.onstart = () => {
-        if (active === session) clearTimeout(session.watchdog);
-      };
-      utterance.onend = () => {
-        if (active !== session) return;
-        clearTimeout(session.watchdog);
-        session.queue.shift();
-        if (session.queue.length) session.watchdog = setTimeout(fail, 5000);
-        else active = null;
-      };
-      utterance.onerror = fail;
-      session.queue.push(utterance);
-    }
-
-    // Queue both plays in the original tap so iOS can authorize the audio.
-    session.watchdog = setTimeout(fail, 5000);
-    try {
-      if (synth.paused) synth.resume();
-      for (const utterance of [...session.queue]) {
-        if (active !== session) break;
-        synth.speak(utterance);
-      }
-    } catch {
-      fail();
-    }
-  }
-
-  window.speak = play;
-})();
-</script>
-
-<script id="aprueba-chino-audio-mp3-v1">
-// Audios grabados (voz china nativa de VoiceStudio) para los temas 5 y 6.
-// Si un texto tiene MP3 en audio/manifest.json, suena el MP3; si no, se usa la voz del navegador de antes.
-(() => {
-  "use strict";
-  const systemSpeak = window.speak;
-  let files = {};
-  fetch("audio/manifest.json", { cache: "no-cache" })
-    .then(r => (r.ok ? r.json() : {}))
-    .then(data => { files = data || {}; })
-    .catch(() => {});
-
-  let current = null;
-  function stopMp3() {
-    if (current) { current.onended = null; current.pause(); current = null; }
-  }
-
-  window.speak = function (text, times = 1, useSystemVoice = false) {
-    stopMp3();
-    const key = typeof text === "string" ? text.trim() : "";
-    const file = files[key];
-    if (!file || useSystemVoice) return systemSpeak(text, times, useSystemVoice);
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
-    let left = Math.max(1, Math.min(10, Math.floor(Number(times)) || 1));
-    const audio = new Audio("audio/" + file);
-    audio.playbackRate = window.__audioRate || 1;
-    audio.preservesPitch = true;
-    current = audio;
-    audio.onended = () => {
-      left -= 1;
-      if (left > 0 && current === audio) { audio.currentTime = 0; audio.play().catch(() => {}); }
+    const retry = () => {
+      window.__audioRate = rate;
+      try { window.speak(text, times); } finally { window.__audioRate = 1; }
     };
-    audio.play().catch(() => { if (current === audio) { current = null; systemSpeak(text, times); } });
+    const fail = () => {
+      if (mine === turn) showNotice("No se ha podido cargar el audio. Comprueba la conexión a internet.", retry);
+    };
+
+    const start = () => {
+      if (mine !== turn) return;
+      const recorded = lines.filter(t => files[t]);
+      if (recorded.length < lines.length) {
+        console.warn("Sin grabar:", lines.filter(t => !files[t]));
+        showNotice("Este audio todavía no está grabado.");
+      }
+      const queue = [];
+      for (let i = Math.max(1, Math.min(10, Math.floor(Number(times)) || 1)); i > 0; i--) queue.push(...recorded);
+
+      const next = () => {
+        if (mine !== turn || !queue.length) return;
+        player.src = "audio/" + files[queue.shift()];
+        player.defaultPlaybackRate = player.playbackRate = rate;
+        player.play().catch(error => { if (error.name !== "AbortError") fail(); });
+      };
+      player.onended = () => setTimeout(next, PAUSA);
+      next();
+    };
+
+    if (files) start();              // sin esperas: el móvil exige que el audio empiece en el mismo toque
+    else loadList().then(start, fail);
   };
 })();
 </script>
