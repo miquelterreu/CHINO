@@ -154,13 +154,13 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
 }
 .flash-inner {
-  position: relative; width: 100%; min-height: 270px;
+  display: grid; width: 100%; min-height: 270px;
   transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
   transition: transform .68s cubic-bezier(.2,.75,.25,1); will-change: transform;
 }
 .flash-card.flipped .flash-inner { transform: rotateY(180deg); }
 .flash-face {
-  position: absolute; inset: 0; min-height: 270px; padding: 22px;
+  grid-area: 1 / 1; min-width: 0; padding: 22px;
   display: flex; flex-direction: column; justify-content: center; align-items: center;
   text-align: center; border-radius: calc(var(--radius) - 1px);
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
@@ -168,7 +168,6 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .flash-front-face { transform: rotateY(0deg); }
 .flash-back-face { transform: rotateY(180deg); }
 .flash-front { font-size: clamp(42px,8vw,76px); font-weight: 900; color: var(--forest); line-height: 1.25; overflow-wrap: anywhere; }
-.flash-back { margin-top: 14px; }
 .flash-back .py { font-size: 21px; color: var(--blue); font-weight: 750; }
 .flash-answer-hanzi { font-size: 34px; color: var(--forest); font-weight: 900; }
 .flash-back .meaning { font-size: 17px; margin-top: 4px; }
@@ -277,6 +276,68 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .sim-score { margin-top: 10px; font-weight: 800; text-align: center; }
 .sim-score.good { color: var(--accent-text); } .sim-score.bad { color: var(--danger); }
 @media (max-width: 640px) { .sim-photos { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+
+/* Memoria: flashcards y formas de hacer frases */
+.cifras { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; margin: 4px 0 18px; }
+.campo { font-size: 12px; font-weight: 750; color: var(--muted); margin: 0 0 6px; }
+.ancho { width: 100%; min-height: 48px; font-size: 15px; }
+.lista-simple { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+.lista-simple li + li { margin-top: 6px; }
+.lista-simple strong { color: var(--text); }
+.tanda-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.tanda-head .tanda-info { flex: 1; }
+.tanda-head + .progress-track { margin-bottom: 14px; }
+.tanda-botones { display: flex; gap: 10px; }
+.tanda-botones .action-btn { flex: 1; min-height: 56px; font-size: 15px; }
+.tanda-botones small { display: block; font-size: 11px; font-weight: 600; }
+.teclas { margin: 10px 0 0; }
+@media (hover: none) { .teclas, .fr-n { display: none !important; } }
+.flash-inner.sin-giro { transition: none; }
+.flash-front.texto { font-size: clamp(24px,3.6vw,36px); line-height: 1.35; max-width: 620px; }
+.flash-ejemplo { margin-top: 14px; padding: 10px 16px; background: var(--sunken); border-radius: 12px; }
+.flash-ejemplo .zh { font-size: 20px; font-weight: 700; color: var(--forest); }
+.flash-ejemplo .py { font-size: 13px; font-weight: 500; }
+.flash-ejemplo .es { font-size: 13px; color: var(--muted); }
+.forma { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; }
+.forma span { padding: 5px 10px; border-radius: 8px; background: var(--sunken); color: var(--muted); font-size: 13px; font-weight: 700; }
+.forma .fija { background: var(--red-soft); color: var(--accent-text); font-size: 16px; }
+.flash-back .forma { justify-content: center; margin: 12px 0 0; }
+.forma-card .story-title { margin-bottom: 8px; }
+.forma-pie { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.forma-ejemplo { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 10px 12px; background: var(--sunken); border-radius: 12px; }
+.forma-ejemplo > div { flex: 1; min-width: 0; }
+.forma-ejemplo .zh, .fr-modelo { font-size: 20px; font-weight: 700; color: var(--forest); }
+.forma-ejemplo .py, .fr-py-modelo { font-size: 13px; color: var(--blue); }
+.forma-ejemplo .es { font-size: 13px; color: var(--muted); }
+.fr-es { margin: 6px 0 14px; font-size: 22px; font-weight: 800; line-height: 1.35; }
+.fr-respuesta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 68px; padding: 10px 12px; background: var(--sunken); border-radius: 14px; }
+.fr-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.fr-chip { position: relative; padding: 8px 16px; font-size: 24px; line-height: 1.3; transition: border-color .16s, background .16s; }
+.fr-chip:hover { border-color: var(--red); background: var(--red-soft); }
+.fr-chip.usada { opacity: .25; }
+.fr-chip small { display: none; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; font-weight: 600; color: var(--blue); }
+.con-pinyin .fr-chip small { display: block; }
+.fr-chip .fr-n { position: absolute; top: 2px; left: 6px; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 10px; font-weight: 700; color: var(--muted); }
+.fr-respuesta .fr-n { display: none; }
+.fr-solucion { margin-top: 14px; }
+.fr-solucion .feedback { font-size: 14px; }
+.fr-solucion .feedback.neutra { background: var(--yellow-soft); color: var(--gold-text); }
+.fr-solucion p { margin: 8px 0 0; }
+.fr-modelo { font-size: 26px; }
+.fr-pie { margin-top: 14px; }
+.falladas { display: grid; gap: 8px; margin: 14px 0; }
+.falladas .forma-ejemplo { margin: 0; }
+@media (max-width: 560px) {
+  .cifras { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .fr-es { font-size: 19px; }
+  .fr-chip { padding: 8px 13px; font-size: 22px; }
+}
+@media (max-width: 850px) {
+  .en-tanda .brand, .en-tanda .theme-switch, .en-tanda .topbar { display: none; }
+  .tanda-botones, .fr-pie { position: sticky; bottom: 0; z-index: 5; padding: 6px 0 10px; background: var(--panel); }
+  #fl-tarjeta .tanda-botones { background: var(--bg); }
+  .fr-es { scroll-margin-top: 84px; }
+}
 </style>
 </head>
 <body>
@@ -298,6 +359,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
       <button class="nav-btn active" data-section="home" type="button" onclick="navigate('home',this)"><span class="nav-icon">🏠</span> Inicio y progreso</button>
       <button class="nav-btn" data-section="dict" type="button" onclick="navigate('dict',this)"><span class="nav-icon">📖</span> Diccionario</button>
       <button class="nav-btn" data-section="flash" type="button" onclick="navigate('flash',this)"><span class="nav-icon">🎴</span> Flashcards</button>
+      <button class="nav-btn" data-section="frases" type="button" onclick="navigate('frases',this)"><span class="nav-icon">🧩</span> Hacer frases</button>
       <button class="nav-btn" data-section="checker" id="nav-checker" type="button" onclick="navigate('checker',this)"><span class="nav-icon">✍️</span> Entrenador de gramática</button>
       <button class="nav-btn" data-section="exam-hub" id="nav-exam" type="button" onclick="navigate('exam-hub',this)"><span class="nav-icon">🎯</span> Modelos de examen</button>
       <button class="nav-btn" data-section="dictado" id="nav-dictado" type="button" onclick="navigate('dictado',this)"><span class="nav-icon">👂</span> Dictado</button>
@@ -321,13 +383,14 @@ button:disabled { opacity: .45; cursor: not-allowed; }
         <h2>¡Cada repaso cuenta! 🏮</h2>
         <p>Practica el vocabulario, escucha los diálogos, repasa las estructuras y pon a prueba lo que sabes. Elige el tema que estás preparando y trabaja un poco cada día.</p>
       </div>
+      <div class="card" id="home-hoy"></div>
       <div class="grid-3" style="margin-bottom:14px">
         <div class="stat"><strong id="stat-total">0</strong><span>Palabras del tema</span></div>
         <div class="stat"><strong id="stat-learned">0</strong><span>Marcadas como aprendidas</span></div>
         <div class="stat"><strong id="stat-sessions">0</strong><span>Respuestas correctas</span></div>
       </div>
       <div class="card">
-        <div class="section-heading"><div><h2>Progreso del tema <span id="progress-theme-number">5</span></h2><p>Marca como aprendidas las palabras que ya recuerdas sin ayuda.</p></div><strong id="progress-percent" style="font-size:24px;color:var(--green)">0%</strong></div>
+        <div class="section-heading"><div><h2>Progreso del tema <span id="progress-theme-number">5</span></h2><p>Sube cuando aciertas las flashcards o marcas una palabra como aprendida.</p></div><strong id="progress-percent" style="font-size:24px;color:var(--green)">0%</strong></div>
         <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
         <div class="action-row"><button class="action-btn primary" type="button" onclick="navigateById('dict')">Repasar vocabulario</button><button class="action-btn ghost" type="button" onclick="navigateById('flash')">Practicar flashcards</button></div>
       </div>
@@ -346,39 +409,80 @@ button:disabled { opacity: .45; cursor: not-allowed; }
     </section>
 
     <section class="section" id="sec-flash">
-      <div class="section-heading"><div><h2>🎴 Flashcards</h2><p>Intenta recordar la respuesta antes de voltear la tarjeta.</p></div></div>
-      <div class="mode-row" aria-label="Modo de flashcards">
-        <button class="mode-btn active" data-flash-mode="hanzi" type="button" onclick="setFlashMode('hanzi',this)">Chino → significado</button>
-        <button class="mode-btn" data-flash-mode="meaning" type="button" onclick="setFlashMode('meaning',this)">Español → chino</button>
-        <button class="mode-btn" data-flash-mode="pinyin" type="button" onclick="setFlashMode('pinyin',this)">Pinyin → caracteres</button>
-      </div>
-      <div class="card flash-card" id="flash-card" role="button" tabindex="0" aria-pressed="false" aria-label="Voltear flashcard" onclick="flipFlash()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();flipFlash()}">
-        <div class="flash-inner" id="flash-inner">
-          <div class="flash-face flash-front-face">
-            <div class="kicker" id="flash-counter">Tarjeta 1</div>
-            <div class="flash-front" id="f-front">字</div>
-            <div class="flash-mode-label" id="flash-hint">Piensa en la respuesta y pulsa para revelar.</div>
+      <div id="fl-inicio">
+        <div class="card">
+          <h2>Tu memoria · <span id="fl-titulo">Tema 5</span></h2>
+          <div class="cifras" id="fl-cifras"></div>
+          <p class="campo">Qué palabras</p>
+          <div class="switch-row" id="fl-alcance" role="group" aria-label="Qué palabras">
+            <button class="mode-btn" data-v="tema" type="button" onclick="flPon('alcance','tema')">Tema actual</button>
+            <button class="mode-btn" data-v="todos" type="button" onclick="flPon('alcance','todos')">Todos los temas</button>
           </div>
-          <div class="flash-face flash-back-face" aria-hidden="true">
-            <div class="flash-back" id="f-back">
-              <div class="flash-answer-hanzi" id="f-hanzi-answer">字</div>
-              <div class="py" id="f-py">zì</div>
-              <div class="meaning" id="f-es">carácter</div>
-            </div>
-            <div class="flash-mode-label">Respuesta · Pulsa para volver</div>
+          <p class="campo">Qué repaso</p>
+          <div class="switch-row" id="fl-que" role="group" aria-label="Qué repaso">
+            <button class="mode-btn" data-v="tanda" type="button" onclick="flPon('que','tanda')">Siguiente tanda</button>
+            <button class="mode-btn" data-v="fallo" type="button" onclick="flPon('que','fallo')">Las que fallo</button>
+            <button class="mode-btn" data-v="todas" type="button" onclick="flPon('que','todas')">Todas</button>
           </div>
+          <p class="campo">Cómo te pregunto</p>
+          <div class="mode-row" role="group" aria-label="Modo de flashcards">
+            <button class="mode-btn active" data-flash-mode="hanzi" type="button" onclick="setFlashMode('hanzi')">Chino → significado</button>
+            <button class="mode-btn" data-flash-mode="meaning" type="button" onclick="setFlashMode('meaning')">Español → chino</button>
+            <button class="mode-btn" data-flash-mode="pinyin" type="button" onclick="setFlashMode('pinyin')">Pinyin → caracteres</button>
+          </div>
+          <button class="action-btn primary ancho" id="fl-empezar" type="button" onclick="flEmpieza()">Empezar</button>
+          <p class="muted small" id="fl-detalle" style="margin:10px 0 0"></p>
+        </div>
+        <div class="card">
+          <h3>Cómo funciona la memoria</h3>
+          <ul class="lista-simple">
+            <li><strong>Si no te la sabes</strong>, vuelve a salir unas tarjetas después, otra vez al final y también mañana.</li>
+            <li><strong>Si te la sabes</strong>, vuelve a los 3 días. Cada vez que la aciertas tarda más: 7, 14 y 30 días.</li>
+            <li><strong>Sale de «Las que fallo»</strong> cuando la aciertas otro día, no el mismo.</li>
+          </ul>
         </div>
       </div>
-      <div class="action-row">
-        <button class="action-btn ghost" type="button" onclick="previousFlash()">← Anterior</button>
-        <button class="action-btn primary" type="button" onclick="flipFlash()">👁️ Voltear</button>
-        <button class="action-btn ghost" type="button" onclick="nextFlash()">Siguiente →</button>
+
+      <div id="fl-tarjeta" class="hidden">
+        <div class="tanda-head"><strong id="fl-quedan"></strong><span class="tanda-info muted small" id="fl-vuelven"></span><button class="small-btn" type="button" onclick="flSalir()">Salir</button></div>
+        <div class="progress-track"><div class="progress-fill" id="fl-barra"></div></div>
+        <div class="card flash-card" id="flash-card" role="button" tabindex="0" aria-pressed="false" aria-label="Ver la respuesta" onclick="flipFlash()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();flipFlash()}">
+          <div class="flash-inner" id="flash-inner">
+            <div class="flash-face flash-front-face">
+              <div class="kicker" id="flash-counter"></div>
+              <div class="flash-front" id="f-front" lang="zh-Hans">字</div>
+              <div class="flash-mode-label" id="flash-hint"></div>
+            </div>
+            <div class="flash-face flash-back-face" aria-hidden="true">
+              <div class="flash-back" id="f-back">
+                <div class="flash-answer-hanzi" id="f-hanzi-answer" lang="zh-Hans">字</div>
+                <div class="py" id="f-py">zì</div>
+                <div class="meaning" id="f-es">carácter</div>
+                <div class="flash-ejemplo" id="f-ejemplo"></div>
+                <div class="forma" id="f-forma"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tanda-botones" id="fl-antes"><button class="action-btn primary" type="button" onclick="flipFlash()">Ver respuesta</button></div>
+        <div class="tanda-botones hidden" id="fl-despues">
+          <button class="action-btn bad" type="button" onclick="rateFlash(false)">No me la sé<small>vuelve enseguida</small></button>
+          <button class="action-btn good" type="button" onclick="rateFlash(true)">Me la sé<small id="fl-cuando"></small></button>
+        </div>
+        <div class="action-row">
+          <button class="small-btn" type="button" onclick="flOye()">🔊 Palabra</button>
+          <button class="small-btn" type="button" id="fl-oye-frase" onclick="flOye(true)">🔊 Frase</button>
+          <button class="small-btn" type="button" id="fl-deshacer" onclick="flDeshace()">↩ Deshacer</button>
+          <button class="small-btn" type="button" id="fl-saltar" onclick="flSalta()">Saltar →</button>
+        </div>
+        <p class="muted small teclas">Teclado: Espacio ver respuesta · 1 no me la sé · 2 me la sé · S sonido</p>
       </div>
-      <div class="action-row">
-        <button class="action-btn bad" style="flex:1" type="button" onclick="rateFlash(false)">Necesito repasarla</button>
-        <button class="action-btn good" style="flex:1" type="button" onclick="rateFlash(true)">Ya me la sé ✓</button>
-      </div>
-      <p class="muted small" id="flash-progress-note" style="margin-top:10px"></p>
+
+      <div id="fl-fin" class="hidden"></div>
+    </section>
+
+    <section class="section" id="sec-frases">
+      <div id="fr-box"></div>
     </section>
 
     <section class="section" id="sec-checker">
@@ -618,7 +722,7 @@ const VOCAB_TEMA_5 = [
 {num:9,hz:"漂亮",py:"piàoliang",cat:"Adjetivo",es:"Bonito; guapo",exZh:"我家很漂亮。",exPy:"Wǒ jiā hěn piàoliang.",exEs:"Mi casa es muy bonita."},
 {num:10,hz:"坐",py:"zuò",cat:"Verbo",es:"Sentarse",exZh:"请坐。",exPy:"Qǐng zuò.",exEs:"Siéntate, por favor."},
 {num:11,hz:"在",py:"zài",cat:"Verbo / preposición",es:"Estar en; en (lugar)",exZh:"我在大学学习。",exPy:"Wǒ zài dàxué xuéxí.",exEs:"Estudio en la universidad."},
-{num:12,hz:"哪儿",py:"nǎr",cat:"Pronombre interrogativo",es:"Dónde",exZh:"你在哪儿学习中文？",exPy:"Nǐ zài nǎr xué Zhōngwén?",exEs:"¿Dónde estudias chino?"},
+{num:12,hz:"哪儿",py:"nǎr",cat:"Pronombre interrogativo",es:"Dónde",exZh:"你在哪儿学习中文？",exPy:"Nǐ zài nǎr xuéxí Zhōngwén?",exEs:"¿Dónde estudias chino?"},
 {num:13,hz:"学校",py:"xuéxiào",cat:"Sustantivo",es:"Escuela; centro de estudios",exZh:"我在学校学中文。",exPy:"Wǒ zài xuéxiào xué Zhōngwén.",exEs:"Estudio chino en la escuela."},
 {num:14,hz:"喝",py:"hē",cat:"Verbo",es:"Beber",exZh:"请问，你想喝什么？",exPy:"Qǐng wèn, nǐ xiǎng hē shénme?",exEs:"Disculpa, ¿qué quieres beber?"},
 {num:15,hz:"点(儿)",py:"diǎn(r)",cat:"Expresión de cantidad",es:"Un poco de",exZh:"喝点儿咖啡。",exPy:"Hē diǎnr kāfēi.",exEs:"Beber un poco de café."},
@@ -808,9 +912,6 @@ let currentTheme = THEMES.includes(state.currentTheme) ? state.currentTheme : 5;
 let currentSection = 'home';
 let dictTab = 'current';
 let storyMode = 'all';
-let flashDeck = [];
-let flashIndex = 0;
-let flashRevealed = false;
 let flashMode = 'hanzi';
 let dictationList = [];
 let dictationIndex = 0;
@@ -839,13 +940,13 @@ function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 function isSectionAvailable(id, theme=currentTheme){
   if(id==='checker') return theme===6;
   if(['exam-hub','dictado','practice-runner'].includes(id)) return theme===5;
-  if(['stories','gram'].includes(id)) return theme===5 || theme===6;
+  if(['stories','gram','frases'].includes(id)) return theme===5 || theme===6;
   return true;
 }
 
 function selectTheme(theme){
   if(!THEMES.includes(theme)) return;
-  if(currentTheme!==theme) flashDeck=[];
+  if(currentTheme!==theme) cambiaTema();
   currentTheme=theme;
   saveState();
   for(const n of THEMES){
@@ -863,7 +964,8 @@ function selectTheme(theme){
   if(isSectionAvailable('stories')) renderStories();
   if(isSectionAvailable('gram')) renderGrammar();
   updateDashboard();
-  if(currentSection==='flash'&&!flashDeck.length) initFlashDeck();
+  if(currentSection==='flash') renderFlash();
+  if(currentSection==='frases') renderFrases();
 }
 function navigate(id,button){
   if(!document.getElementById(`sec-${id}`) || !isSectionAvailable(id)) return;
@@ -871,9 +973,9 @@ function navigate(id,button){
   document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===`sec-${id}`));
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b===button));
   if(!button){const nav=document.querySelector(`.nav-btn[data-section="${id}"]`);if(nav)nav.classList.add('active');}
-  const labels={home:['Inicio y progreso','Organiza tu estudio y comprueba qué necesitas repasar.'],oral:['Examen oral (tema 6)','Frases para memorizar la prueba oral.'],sim:['Simulacro de examen','Temas 5 y 6 · ejercicios A–F como en el examen.'],dict:['Diccionario','Busca palabras y escucha frases de ejemplo.'],flash:['Flashcards','Recuerda activamente el vocabulario.'],checker:['Entrenador de gramática','Practica estructuras del tema 6.'], 'exam-hub':['Modelos de examen','Practica los modelos de examen del tema 5.'],dictado:['Dictado','Escucha, escribe y comprueba.'],stories:['Diálogos e historias','Lee y escucha las conversaciones de cada tema.'],gram:['Apuntes de gramática','Repasa las estructuras importantes.'],'practice-runner':['Práctica de examen','Responde y revisa tu resultado.']};
+  const labels={home:['Inicio y progreso','Organiza tu estudio y comprueba qué necesitas repasar.'],oral:['Examen oral (tema 6)','Frases para memorizar la prueba oral.'],sim:['Simulacro de examen','Temas 5 y 6 · ejercicios A–F como en el examen.'],dict:['Diccionario','Busca palabras y escucha frases de ejemplo.'],flash:['Flashcards','Las que no te sabes vuelven a salir hasta que te las aprendes.'],frases:['Hacer frases','Aprende el orden de las palabras y monta tú las frases.'],checker:['Entrenador de gramática','Practica estructuras del tema 6.'], 'exam-hub':['Modelos de examen','Practica los modelos de examen del tema 5.'],dictado:['Dictado','Escucha, escribe y comprueba.'],stories:['Diálogos e historias','Lee y escucha las conversaciones de cada tema.'],gram:['Apuntes de gramática','Repasa las estructuras importantes.'],'practice-runner':['Práctica de examen','Responde y revisa tu resultado.']};
   document.getElementById('page-title').textContent=labels[id][0];document.getElementById('page-subtitle').textContent=labels[id][1];
-  if(id==='dict')renderDictionary(); if(id==='flash'&&!flashDeck.length)initFlashDeck(); if(id==='stories')renderStories(); if(id==='gram')renderGrammar(); if(id==='oral')renderOral(); if(id==='sim'&&!sim)buildSim(); if(id==='dictado'&&!dictationList.length)startDictation();
+  if(id==='dict')renderDictionary(); if(id==='flash')flEntra(); if(id==='frases')frEntra(); enTanda(); if(id==='stories')renderStories(); if(id==='gram')renderGrammar(); if(id==='oral')renderOral(); if(id==='sim'&&!sim)buildSim(); if(id==='dictado'&&!dictationList.length)startDictation();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function navigateById(id){navigate(id,null);}
@@ -901,47 +1003,9 @@ function getWord(theme,num){return getVocab(theme).find(w=>w.num===num);}
 function speakByKey(key,example=false){const [theme,num]=key.split('-').map(Number);const w=getWord(theme,num);if(w)speak(example?w.exZh:w.hz);}
 function toggleExample(key,btn){const el=document.getElementById(`example-${key}`);const open=el.classList.toggle('open');btn.textContent=open?'Ocultar ejemplo':'Ver ejemplo';btn.setAttribute('aria-expanded',String(open));}
 function isLearned(theme,num){return (state.learned[theme]||[]).includes(num);}
-function toggleLearned(theme,num,btn){const list=state.learned[theme]||[];if(list.includes(num))state.learned[theme]=list.filter(n=>n!==num);else state.learned[theme]=[...list,num];saveState();renderDictionary();updateDashboard();}
+function toggleLearned(theme,num,btn){const list=state.learned[theme]||[],sabida=!list.includes(num);state.learned[theme]=sabida?[...list,num]:list.filter(n=>n!==num);memMarca(`${theme}-${num}`,sabida);saveState();renderDictionary();updateDashboard();}
 
-function getFlashVocab(theme=currentTheme){
-  const words=getVocab(theme);
-  // Tema 6: incluye todo el vocabulario, con 客气 (#29) y 常老师 (#30) al final.
-  if(theme===6)return words.filter(w=>w.num>=1&&w.num<=30).sort((a,b)=>a.num-b.num);
-  return words;
-}
-function initFlashDeck(){
-  const words=getFlashVocab();
-  // Se conserva el comportamiento original del Tema 5; el Tema 6 mantiene el orden fijo.
-  flashDeck=currentTheme===6?words:[...words].sort(()=>Math.random()-.5);
-  flashIndex=0;flashRevealed=false;renderFlash();
-}
-function setFlashMode(mode,btn){flashMode=mode;document.querySelectorAll('[data-flash-mode]').forEach(b=>b.classList.toggle('active',b===btn));flashRevealed=false;renderFlash();}
-function renderFlash(){
-  if(!flashDeck.length)return;
-  const w=flashDeck[flashIndex];
-  const front=document.getElementById('f-front');
-  if(flashMode==='hanzi')front.textContent=w.hz;
-  else if(flashMode==='meaning')front.textContent=w.es;
-  else front.textContent=w.py;
-  document.getElementById('f-hanzi-answer').textContent=w.hz;
-  document.getElementById('f-hanzi-answer').classList.toggle('hidden',flashMode==='hanzi');
-  document.getElementById('f-py').textContent=w.py;
-  document.getElementById('f-es').textContent=w.es;
-  document.getElementById('flash-card').classList.toggle('flipped',flashRevealed);
-  document.getElementById('flash-card').setAttribute('aria-pressed',String(flashRevealed));
-  document.getElementById('flash-card').setAttribute('aria-label',flashRevealed?'Volver a la cara frontal':'Voltear flashcard');
-  document.querySelector('.flash-front-face').setAttribute('aria-hidden',String(flashRevealed));
-  document.querySelector('.flash-back-face').setAttribute('aria-hidden',String(!flashRevealed));
-  document.getElementById('flash-hint').textContent='Piensa en la respuesta y pulsa para revelar.';
-  document.getElementById('flash-counter').textContent=`Tarjeta ${flashIndex+1} de ${flashDeck.length}`;
-  const learnedCount=getFlashVocab().filter(word=>isLearned(currentTheme,word.num)).length;
-  document.getElementById('flash-progress-note').textContent=`Aprendidas: ${learnedCount} de ${flashDeck.length}.`;
-}
-function flipFlash(){if(!flashDeck.length)return;flashRevealed=!flashRevealed;renderFlash();if(flashRevealed)speak(flashDeck[flashIndex].hz);}
-function nextFlash(){if(!flashDeck.length)return;flashIndex=(flashIndex+1)%flashDeck.length;flashRevealed=false;renderFlash();}
-function previousFlash(){if(!flashDeck.length)return;flashIndex=(flashIndex-1+flashDeck.length)%flashDeck.length;flashRevealed=false;renderFlash();}
-function rateFlash(known){if(!flashDeck.length||!flashRevealed){showToastlessFlashHint();return;}const w=flashDeck[flashIndex];const list=state.learned[currentTheme]||[];if(known&&!list.includes(w.num))state.learned[currentTheme]=[...list,w.num];if(!known){state.learned[currentTheme]=list.filter(n=>n!==w.num);state.reviewed[currentTheme]=[...new Set([...(state.reviewed[currentTheme]||[]),w.num])];}saveState();updateDashboard();renderFlash();nextFlash();}
-function showToastlessFlashHint(){document.getElementById('flash-hint').textContent='Primero voltea la tarjeta para ver la respuesta.';}
+// Las flashcards y la memoria están en el bloque «aprueba-chino-memoria-v1», al final del archivo.
 
 function setStoryMode(mode,btn){storyMode=mode;document.querySelectorAll('#sec-stories .mode-btn').forEach(b=>b.classList.toggle('active',b===btn));renderStories();}
 function renderStories(){
@@ -967,6 +1031,7 @@ function renderStoryLines(id,lines){
 // Tocar una palabra de los diálogos: se busca en el vocabulario de todos los temas (primero el tema activo).
 // Se toma la palabra más larga que exista (así 姐姐 sale entera y no carácter a carácter).
 const EXTRA_GLOSS=[
+  {hz:'学习',py:'xuéxí',es:'Estudiar; aprender'},{hz:'明年',py:'míngnián',es:'El año que viene'},{hz:'七',py:'qī',es:'Siete'},
   {hz:'王朋',py:'Wáng Péng',es:'Wang Peng (nombre)'},{hz:'李友',py:'Lǐ Yǒu',es:'Li You (nombre)'},
   {hz:'高文中',py:'Gāo Wénzhōng',es:'Gao Wenzhong (nombre)'},{hz:'白英爱',py:'Bái Yīng\'ài',es:'Bai Ying\'ai (nombre)'},
   {hz:'小音',py:'Xiǎoyīn',es:'Xiaoyin (nombre de Gao Xiaoyin)'},
@@ -1207,6 +1272,7 @@ function answerPractice(button,value){
 function updateDashboard(){
   const vocab=getVocab();const learned=(state.learned[currentTheme]||[]).length;const pct=Math.round(learned/vocab.length*100);
   document.getElementById('stat-total').textContent=vocab.length;document.getElementById('stat-learned').textContent=learned;document.getElementById('stat-sessions').textContent=state.correctAnswers||0;document.getElementById('progress-theme-number').textContent=currentTheme;document.getElementById('progress-percent').textContent=`${pct}%`;document.getElementById('progress-fill').style.width=`${pct}%`;
+  renderHoy();
 }
 
 function toggleKeyboardModal(show){document.getElementById('keyboard-modal').classList.toggle('open',show);if(show)document.querySelector('#keyboard-modal .modal-close').focus();}
@@ -1540,6 +1606,568 @@ function simCheckAll(){let ok=0,total=0;for(const id of 'ABCDEF'){const [o,t]=si
   const s=document.getElementById('sim-score-total');const nota=Math.round(ok/total*100)/10;s.innerHTML=`<strong>${ok} / ${total}</strong> correctas · nota orientativa <strong>${String(nota).replace('.',',')}</strong> / 10`;s.className=`sim-score ${ok/total>=.5?'good':'bad'}`;
   state.practiceRuns=(state.practiceRuns||0)+1;state.correctAnswers=(state.correctAnswers||0)+ok;saveState();updateDashboard();}
 
+</script>
+<script id="aprueba-chino-memoria-v1">
+/* MEMORIA, FLASHCARDS Y FORMAS DE HACER FRASES
+   1. Memoria: apunta lo que sabes y lo que fallas, y decide qué día vuelve a salir cada cosa.
+   2. Tandas: la cola de tarjetas o frases. Si fallas una, se vuelve a colar un poco más atrás.
+   3. Flashcards: las palabras de cada tema.
+   4. Formas de hacer frases: los datos de las estructuras de los temas 5 y 6.
+   5. Hacer frases: la pantalla para montarlas.
+   6. «Para hoy» del inicio y atajos de teclado. */
+
+// ---------- 1. Memoria ----------
+// Cada palabra o frase tiene una ficha {c, d, f} guardada en este navegador:
+//   c = caja, de 0 (fallada) a 5 (muy sabida)
+//   d = día en que vuelve a tocar
+//   f = cuántas veces la has fallado
+const MEM_ESPERA=[0,1,3,7,14,30];   // días que espera cada caja antes de volver a salir
+function memHoy(){const n=new Date();return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5;}
+function ficha(k){return state.mem[k];}
+function memToca(k){const m=ficha(k);return !!m&&m.d<=memHoy();}
+function memFallo(k){const m=ficha(k);return !!m&&(m.c===0||(m.c===1&&m.f>0));}   // fallada y todavía no acertada otro día
+function memSabe(k){return !!ficha(k)&&!memFallo(k);}
+function memAcierta(k){             // acertada a la primera
+  const m=ficha(k),hoy=memHoy();
+  if(!m)state.mem[k]={c:2,d:hoy+MEM_ESPERA[2],f:0};                      // era nueva y ya la sabías
+  else if(m.d<=hoy){m.c=Math.min(m.c+1,5);m.d=hoy+MEM_ESPERA[m.c];}      // le tocaba: sube de caja y tarda más
+}                                   // si aún no le tocaba, su fecha no cambia
+function memFalla(k){const m=ficha(k);state.mem[k]={c:0,d:memHoy(),f:(m?m.f:0)+1};}
+function memRecupera(k){const m=ficha(k);m.c=1;m.d=memHoy()+1;}          // fallada y luego acertada: vuelve mañana
+function memEspera(k,fallada){      // días que tardará en volver si la aciertas ahora
+  const m=ficha(k),hoy=memHoy();
+  if(fallada)return 1;
+  if(!m)return MEM_ESPERA[2];
+  return m.d<=hoy?MEM_ESPERA[Math.min(m.c+1,5)]:m.d-hoy;
+}
+function cuantas(n,una,varias){return `${n} ${n===1?una:varias}`;}
+function enDias(n){return n<=0?'hoy':n===1?'mañana':`en ${n} días`;}
+function memProxima(claves){        // cuánto falta para la próxima que toque
+  const dias=claves.map(ficha).filter(Boolean).map(m=>m.d);
+  return dias.length?enDias(Math.min(...dias)-memHoy()):'';
+}
+// Botón «Marcar aprendida» del diccionario: la memoria se entera también.
+function memMarca(k,sabida){
+  const m=ficha(k)||{c:0,d:0,f:0};
+  state.mem[k]=sabida?{c:Math.max(m.c,2),d:Math.max(m.d,memHoy()+MEM_ESPERA[2]),f:m.f}:{c:0,d:memHoy(),f:m.f};
+}
+// La primera vez aprovecha lo que ya habías marcado con las flashcards de antes.
+(function memPrepara(){
+  if(state.mem&&typeof state.mem==='object')return;
+  state.mem={};
+  THEMES.forEach(t=>getVocab(t).forEach(w=>{
+    if((state.learned[t]||[]).includes(w.num))state.mem[`${t}-${w.num}`]={c:1,d:memHoy(),f:0};        // «ya me la sé»: hoy la compruebas
+    else if((state.reviewed[t]||[]).includes(w.num))state.mem[`${t}-${w.num}`]={c:0,d:memHoy(),f:1};  // «necesito repasarla»
+  }));
+})();
+
+// ---------- 2. Tandas ----------
+// Una tanda es una cola y siempre se pregunta la primera. Si la fallas, vuelve 3 puestos más atrás.
+// Cuando por fin la aciertas, se pregunta una última vez al final para asegurar.
+function tandaNueva(items){return {todas:[...items],cola:items.map(it=>({it,fallada:false,quedan:0})),total:items.length,hechas:0,primera:0,falladas:[],pasos:[]};}
+function tandaResponde(t,k,ok){
+  const x=t.cola[0];
+  t.pasos.push({cola:t.cola.map(y=>({...y})),hechas:t.hechas,primera:t.primera,falladas:[...t.falladas],k,ficha:ficha(k)?{...ficha(k)}:null});
+  t.cola.shift();
+  if(!ok){
+    memFalla(k);
+    if(!x.fallada)t.falladas.push(x.it);
+    x.fallada=true;x.quedan=2;
+    t.cola.splice(Math.min(3,t.cola.length),0,x);
+  }else if(!x.fallada){
+    memAcierta(k);t.primera++;t.hechas++;
+  }else{
+    memRecupera(k);x.quedan--;
+    if(x.quedan>0&&t.cola.length>=3)t.cola.push(x);else t.hechas++;
+  }
+}
+function tandaDeshace(t){
+  const p=t.pasos.pop();if(!p)return null;
+  Object.assign(t,{cola:p.cola,hechas:p.hechas,primera:p.primera,falladas:p.falladas});
+  if(p.ficha)state.mem[p.k]=p.ficha;else delete state.mem[p.k];
+  return t.cola[0].it;
+}
+function tandaCabecera(t,quedan,vuelven,barra){
+  const n=t.total-t.hechas,f=t.cola.filter(x=>x.fallada).length;
+  document.getElementById(quedan).textContent=n===1?'Queda 1':`Quedan ${n}`;
+  document.getElementById(vuelven).textContent=f?`${cuantas(f,'fallada vuelve','falladas vuelven')} a salir`:'';
+  document.getElementById(barra).style.width=`${Math.round(t.hechas/t.total*100)}%`;
+}
+function tandaEstado(x,k){return x.fallada?'↻ Otra vez':ficha(k)?'Repaso':'Nueva';}
+function cifrasHTML(g){return [[g.toca.length,'Te tocan hoy'],[g.nuevas.length,'Sin ver'],[g.fallo.length,'Las que fallas'],[g.sabe.length,'Te las sabes']]
+  .map(([n,t])=>`<div class="stat"><strong>${n}</strong><span>${t}</span></div>`).join('');}
+function reparte(todas,clave){return {todas,nuevas:todas.filter(x=>!ficha(clave(x))),toca:todas.filter(x=>memToca(clave(x))),fallo:todas.filter(x=>memFallo(clave(x))),sabe:todas.filter(x=>memSabe(clave(x)))};}
+// Lo que toca hoy: primero lo más flojo y, a igual nivel, al azar.
+function primeroLoFlojo(lista,clave){return simShuffle(lista).sort((a,b)=>ficha(clave(a)).c-ficha(clave(b)).c);}
+// En el móvil, mientras haces una tanda se esconden el título y los temas para que quepa todo.
+function enTanda(){document.body.classList.toggle('en-tanda',currentSection==='flash'?!!flTanda&&flTanda.cola.length>0:currentSection==='frases'&&!!frVer);}
+function cambiaTema(){if(flAlcance==='tema')flTanda=null;frTanda=null;frVer=null;}
+
+// ---------- 3. Flashcards ----------
+const FL_TANDA=15,FL_MAX=30;   // tarjetas por tanda y máximo de repasos seguidos
+let flTanda=null;              // tanda en marcha (null = pantalla de inicio)
+let flAlcance='tema';          // 'tema' | 'todos'
+let flQue='tanda';             // 'tanda' | 'fallo' | 'todas' | 'toca' (solo lo que toca hoy)
+let flashRevealed=false,flVisto=false;
+function flClave(w){return `${w.theme}-${w.num}`;}
+function flGrupos(alcance=flAlcance){return reparte(GLOBAL_VOCAB.filter(w=>alcance==='todos'||w.theme===currentTheme),flClave);}
+function flElige(que=flQue,alcance=flAlcance){
+  const g=flGrupos(alcance),repaso=primeroLoFlojo(g.toca,flClave).slice(0,FL_MAX);
+  let lista;
+  if(que==='fallo')lista=simShuffle(g.fallo);
+  else if(que==='todas')lista=simShuffle(g.todas);
+  else if(que==='toca')lista=repaso;
+  else lista=[...repaso,...(alcance==='todos'?simShuffle(g.nuevas):g.nuevas).slice(0,Math.max(0,FL_TANDA-repaso.length))];   // nuevas en el orden del libro
+  const vistas=new Set();      // hay palabras que se repiten en dos temas: en la misma tanda sale solo una
+  return lista.filter(w=>!vistas.has(w.hz)&&vistas.add(w.hz));
+}
+function flEntra(){if(flTanda&&!flTanda.cola.length)flTanda=null;renderFlash();}   // al volver a la sección, una tanda acabada no se enseña otra vez
+function renderFlash(){
+  const v=!flTanda?'inicio':flTanda.cola.length?'tarjeta':'fin';
+  ['inicio','tarjeta','fin'].forEach(n=>document.getElementById(`fl-${n}`).classList.toggle('hidden',n!==v));
+  if(v==='inicio')flInicio();else if(v==='tarjeta')flTarjeta();else flResumen();
+  enTanda();
+}
+function flInicio(){
+  if(flQue==='toca'){flQue='tanda';flAlcance='tema';}   // «Para hoy» mezcla todos los temas; aquí se vuelve al tuyo
+  const g=flGrupos(),lista=flElige(),n=lista.length;
+  document.getElementById('fl-titulo').textContent=flAlcance==='todos'?'todos los temas':`Tema ${currentTheme}`;
+  document.getElementById('fl-cifras').innerHTML=cifrasHTML(g);
+  [['fl-alcance',flAlcance],['fl-que',flQue]].forEach(([id,v])=>document.querySelectorAll(`#${id} .mode-btn`).forEach(b=>{b.classList.toggle('active',b.dataset.v===v);b.setAttribute('aria-pressed',String(b.dataset.v===v));}));
+  document.querySelector('#fl-alcance [data-v="tema"]').textContent=`Tema ${currentTheme}`;
+  document.querySelector('#fl-que [data-v="fallo"]').textContent=`Las que fallo (${g.fallo.length})`;
+  document.querySelector('#fl-que [data-v="todas"]').textContent=`Todas (${g.todas.length})`;
+  document.querySelectorAll('[data-flash-mode]').forEach(b=>{b.classList.toggle('active',b.dataset.flashMode===flashMode);b.setAttribute('aria-pressed',String(b.dataset.flashMode===flashMode));});
+  const boton=document.getElementById('fl-empezar');
+  boton.disabled=!n;boton.textContent=n?`Empezar · ${cuantas(n,'tarjeta','tarjetas')}`:'Nada pendiente';
+  const repaso=lista.filter(w=>ficha(flClave(w))).length,partes=[repaso&&`${repaso} de repaso`,n>repaso&&cuantas(n-repaso,'nueva','nuevas')].filter(Boolean);
+  document.getElementById('fl-detalle').textContent=
+    flQue==='tanda'?(n?`${partes.join(' y ')}.`:`Hoy no te toca ninguna. La próxima vuelve ${memProxima(g.todas.map(flClave))}. Si quieres practicar igualmente, elige «Todas».`):
+    flQue==='fallo'?(n?'Solo las palabras que se te resisten.':'No tienes ninguna pendiente. Aquí aparecen las que fallas hasta que las aciertas otro día.'):
+    'Para repasarlo todo antes de un examen. Las que falles entran en la memoria.';
+}
+function flPon(que,valor){if(que==='alcance')flAlcance=valor;else flQue=valor;flInicio();}
+function setFlashMode(mode){flashMode=mode;flInicio();}
+function flEmpieza(lista=flElige()){
+  if(!lista.length)return;
+  flTanda=tandaNueva(lista);
+  if(currentSection!=='flash')navigateById('flash');else window.scrollTo({top:0});
+  flNueva();
+}
+function flSalir(){flTanda=null;renderFlash();window.scrollTo({top:0});}
+// Prepara la tarjeta siguiente sin animación: si girase, se vería la respuesta antes de tiempo.
+function flNueva(){
+  flashRevealed=false;flVisto=false;
+  const giro=document.getElementById('flash-inner');giro.classList.add('sin-giro');
+  renderFlash();void giro.offsetWidth;giro.classList.remove('sin-giro');
+  if(flTanda&&flTanda.cola.length)document.getElementById('flash-card').focus({preventScroll:true});
+}
+function flTarjeta(){
+  const x=flTanda.cola[0],w=x.it,k=flClave(w),frente=document.getElementById('f-front');
+  // Español → chino: se quitan las aclaraciones con caracteres para no dar la respuesta.
+  frente.textContent=flashMode==='hanzi'?w.hz:flashMode==='pinyin'?w.py:w.es.replace(/\s*\([^)]*[一-鿿][^)]*\)/g,'');
+  frente.classList.toggle('texto',flashMode!=='hanzi');frente.lang=flashMode==='meaning'?'es':'zh-Hans';
+  document.getElementById('f-hanzi-answer').textContent=w.hz;
+  document.getElementById('f-py').textContent=w.py;
+  document.getElementById('f-es').textContent=w.es;
+  const ej=document.getElementById('f-ejemplo');ej.classList.toggle('hidden',!w.exZh);
+  ej.innerHTML=w.exZh?`<div class="zh" lang="zh-Hans">${escapeHTML(w.exZh)}</div><div class="py">${escapeHTML(w.exPy)}</div><div class="es">${escapeHTML(w.exEs)}</div>`:'';
+  const forma=FORMAS.find(f=>f.tema===w.theme&&f.clave.includes(w.hz))||FORMAS.find(f=>f.tema<w.theme&&f.clave.includes(w.hz));
+  const caja=document.getElementById('f-forma');caja.classList.toggle('hidden',!forma);caja.innerHTML=forma?formaPiezas(forma):'';
+  document.getElementById('flash-counter').textContent=tandaEstado(x,k)+(flTanda.todas.some(o=>o.theme!==w.theme)?` · Tema ${w.theme}`:'');
+  document.getElementById('flash-hint').textContent=x.fallada?'Antes no te la sabías. ¿Y ahora?':'Piensa la respuesta antes de mirarla.';
+  document.getElementById('fl-cuando').textContent=`vuelve ${enDias(memEspera(k,x.fallada))}`;
+  document.getElementById('fl-oye-frase').classList.toggle('hidden',!w.exZh);
+  document.getElementById('fl-deshacer').disabled=!flTanda.pasos.length;
+  document.getElementById('fl-saltar').disabled=flTanda.cola.length<2;
+  tandaCabecera(flTanda,'fl-quedan','fl-vuelven','fl-barra');
+  flGiro();
+}
+function flGiro(){
+  const card=document.getElementById('flash-card');
+  card.classList.toggle('flipped',flashRevealed);
+  card.setAttribute('aria-pressed',String(flashRevealed));
+  card.setAttribute('aria-label',flashRevealed?'Volver a la pregunta':'Ver la respuesta');
+  document.querySelector('.flash-front-face').setAttribute('aria-hidden',String(flashRevealed));
+  document.querySelector('.flash-back-face').setAttribute('aria-hidden',String(!flashRevealed));
+  document.getElementById('fl-antes').classList.toggle('hidden',flVisto);
+  document.getElementById('fl-despues').classList.toggle('hidden',!flVisto);
+}
+function flipFlash(){
+  if(!flTanda||!flTanda.cola.length)return;
+  flashRevealed=!flashRevealed;flVisto=true;flGiro();
+  if(flashRevealed)flOye();
+}
+function flOye(frase=false){
+  if(!flTanda||!flTanda.cola.length)return;
+  const w=flTanda.cola[0].it;
+  if(flVisto||flashMode==='hanzi')speak(frase&&w.exZh?w.exZh:w.hz);
+  else document.getElementById('flash-hint').textContent='Primero mira la respuesta: el sonido te la diría.';
+}
+function rateFlash(ok){
+  if(!flTanda||!flTanda.cola.length)return;
+  if(!flVisto){document.getElementById('flash-hint').textContent='Primero mira la respuesta.';return;}
+  const w=flTanda.cola[0].it;
+  tandaResponde(flTanda,flClave(w),ok);
+  flGuarda(w);flNueva();
+}
+// «Aprendida» en el diccionario y en el inicio = te la sabes según la memoria.
+function flGuarda(w){
+  const otras=(state.learned[w.theme]||[]).filter(n=>n!==w.num);
+  state.learned[w.theme]=memSabe(flClave(w))?[...otras,w.num]:otras;
+  saveState();updateDashboard();
+}
+function flDeshace(){const w=flTanda&&tandaDeshace(flTanda);if(w){flGuarda(w);flNueva();}}
+function flSalta(){if(flTanda&&flTanda.cola.length>1){flTanda.cola.push(flTanda.cola.shift());flNueva();}}
+function filaRepaso(zh,py,es){return `<div class="forma-ejemplo"><div><div class="zh" lang="zh-Hans">${escapeHTML(zh)}</div><div class="py">${escapeHTML(py)}</div><div class="es">${escapeHTML(es)}</div></div><button class="audio-btn" type="button" aria-label="Escuchar ${escapeHTML(zh)}" onclick="speak('${simJs(zh)}')">▶</button></div>`;}
+function flResumen(){
+  const t=flTanda,n=t.falladas.length;
+  // Lo siguiente: si venías de «Para hoy» y queda algo pendiente, eso; si no, la siguiente tanda.
+  const sigue=flQue!=='toca'?['tanda',flAlcance]:flElige('toca','todos').length?['toca','todos']:['tanda','tema'];
+  const mas=flElige(...sigue).length,frases=frConPalabras(t.falladas).length;
+  const alReves=flashMode==='meaning'?['hanzi','chino → significado']:['meaning','español → chino'];
+  document.getElementById('fl-fin').innerHTML=`<div class="card">
+    <h2>Tanda terminada</h2>
+    <p style="margin:0">${cuantas(t.total,'tarjeta','tarjetas')}: ${t.primera} a la primera${n?` y ${cuantas(n,'fallada','falladas')}`:''}.</p>
+    ${n?`<p class="muted small" style="margin:14px 0 0">Las que has fallado vuelven mañana:</p><div class="falladas">${t.falladas.map(w=>filaRepaso(w.hz,w.py,w.es)).join('')}</div>`:'<p class="muted small">No has fallado ninguna.</p>'}
+    ${mas?`<button class="action-btn primary ancho" type="button" onclick="flEmpieza(flElige('${sigue[0]}','${sigue[1]}'))">Siguiente tanda · ${cuantas(mas,'tarjeta','tarjetas')}</button>`:''}
+    <div class="action-row">
+      ${n?'<button class="action-btn" type="button" onclick="flEmpieza(simShuffle(flTanda.falladas))">Repetir las falladas</button>':''}
+      ${frases?'<button class="action-btn" type="button" onclick="frEmpieza(frConPalabras(flTanda.falladas))">Hacer frases con las falladas</button>':''}
+      <button class="action-btn" type="button" onclick="flashMode='${alReves[0]}';flEmpieza(simShuffle(flTanda.todas))">Las mismas, ${alReves[1]}</button>
+      <button class="action-btn ghost" type="button" onclick="flSalir()">Volver</button>
+    </div></div>`;
+}
+function flHoy(){flAlcance='todos';flQue='toca';flEmpieza();}
+function flNuevas(){flAlcance='tema';flQue='tanda';flEmpieza();}
+
+// ---------- 4. Formas de hacer frases (temas 5 y 6) ----------
+// Cada palabra se escribe «汉字|pinyin» (el guion bajo es un espacio del pinyin).
+// El orden en que están escritas es la frase correcta. Además, cada frase puede tener:
+//   fin   = signo final, si no es 。        sobra = palabra trampa que no hay que usar
+//   otras = otros órdenes que también valen   ojo  = aviso para un error que cambia el significado
+//   nota  = explicación extra que se enseña al corregir
+// clave = palabras del vocabulario que usan esta forma: la forma sale también detrás de su tarjeta.
+const FORMAS=[
+{id:'yixia',tema:5,clave:['一下','介绍'],titulo:'Hacer algo un momento',forma:['quién','verbo','一下','qué'],
+ porque:'一下 va justo detrás del verbo y suaviza la acción: «un momento», «brevemente».',
+ frases:[
+  {w:'我|wǒ 介绍|jièshào 一下|yí_xià',es:'Os presento (un momento).',sobra:'点儿|diǎnr'},
+  {w:'看|kàn 一下|yí_xià 这个|zhè_ge 人|rén',es:'Mira un momento a esta persona.'},
+  {w:'我|wǒ 想|xiǎng 看|kàn 一下|yí_xià 你的|nǐ_de 照片|zhàopiàn',es:'Quiero mirar un momento tu foto.',otras:['你的照片我想看一下']}]},
+{id:'dianr',tema:5,clave:['点(儿)'],titulo:'Un poco de algo',forma:['quién','verbo','点儿','qué'],
+ porque:'点儿 va delante de la cosa: «un poco de…». 一下 acompaña a la acción; 点儿, a la cantidad.',
+ frases:[
+  {w:'喝|hē 点儿|diǎnr 咖啡|kāfēi',es:'Beber un poco de café.'},
+  {w:'你|nǐ 想|xiǎng 喝|hē 点儿|diǎnr 什么|shénme',fin:'？',es:'¿Qué quieres beber?'},
+  {w:'我|wǒ 想|xiǎng 吃|chī 点儿|diǎnr 中国菜|Zhōngguó_cài',es:'Quiero comer un poco de comida china.'}]},
+{id:'hen',tema:5,clave:['漂亮','高兴'],titulo:'Cómo es algo',forma:['qué','很','adjetivo'],
+ porque:'Con adjetivos no se usa 是: se pone 很 delante, aunque en español no digas «muy».',
+ frases:[
+  {w:'我家|wǒ_jiā 很|hěn 漂亮|piàoliang',es:'Mi casa es bonita.',sobra:'是|shì'},
+  {w:'很|hěn 高兴|gāoxìng 认识|rènshi 你|nǐ',es:'Encantado/a de conocerte.',otras:['认识你很高兴']},
+  {w:'你们家|nǐmen_jiā 很|hěn 大，|dà, 也|yě 很|hěn 漂亮|piàoliang',es:'Vuestra casa es grande y también bonita.',otras:['你们家很漂亮也很大']}]},
+{id:'zai',tema:5,clave:['在','哪儿'],titulo:'Dónde haces algo',forma:['quién','在','lugar','verbo'],
+ porque:'El lugar va antes del verbo, al revés que en español.',
+ frases:[
+  {w:'我|wǒ 在|zài 大学|dàxué 学习|xuéxí',es:'Estudio en la universidad.'},
+  {w:'你|nǐ 在|zài 哪儿|nǎr 学习|xuéxí 中文|Zhōngwén',fin:'？',es:'¿Dónde estudias chino?'},
+  {w:'我们|wǒmen 一起|yìqǐ 在|zài 图书馆|túshūguǎn 看|kàn 书|shū',es:'Leemos juntos en la biblioteca.',otras:['我们在图书馆一起看书']},
+  {w:'高小音|Gāo_Xiǎoyīn 在|zài 学校的|xuéxiào_de 图书馆|túshūguǎn 工作|gōngzuò',es:'Gao Xiaoyin trabaja en la biblioteca de la escuela.'}]},
+{id:'le',tema:5,clave:['了'],titulo:'Algo que ya has hecho',forma:['quién','verbo','了','cuánto','qué'],
+ porque:'了 va justo detrás del verbo cuando dices qué has hecho o cuánto: 喝了两杯.',
+ frases:[
+  {w:'我|wǒ 喝|hē 了|le 两|liǎng 杯|bēi 咖啡|kāfēi',es:'He bebido dos tazas de café.',otras:['咖啡我喝了两杯']},
+  {w:'李友|Lǐ_Yǒu 喝|hē 了|le 一|yì 杯|bēi 水|shuǐ',es:'Li You bebió un vaso de agua.'},
+  {w:'在|zài 高文中家，|Gāo_Wénzhōng_jiā, 他们|tāmen 认识|rènshi 了|le 高文中的|Gāo_Wénzhōng_de 姐姐|jiějie',es:'En casa de Gao Wenzhong conocieron a su hermana mayor.',otras:['他们在高文中家认识了高文中的姐姐']}]},
+{id:'meiyou',tema:5,clave:[],titulo:'Algo que no has hecho',forma:['quién','没有','verbo','qué'],
+ porque:'Para negar el pasado se pone 没有 delante del verbo y se quita 了.',
+ frases:[
+  {w:'我|wǒ 没有|méiyǒu 去|qù 图书馆|túshūguǎn',es:'No he ido a la biblioteca.',sobra:'了|le'},
+  {w:'李友|Lǐ_Yǒu 没有|méiyǒu 回家|huí_jiā',es:'Li You no ha vuelto a casa.',sobra:'了|le'},
+  {w:'昨天|zuótiān 我|wǒ 没有|méiyǒu 喝|hē 茶|chá',es:'Ayer no bebí té.',sobra:'了|le',otras:['我昨天没有喝茶']}]},
+{id:'cai',tema:5,clave:['才'],titulo:'No… hasta…',forma:['quién','cuándo','才','verbo'],
+ porque:'才 va entre el momento y el verbo: pasa más tarde de lo esperado. En español decimos «no»; en chino no hay negación.',
+ frases:[
+  {w:'我|wǒ 今天|jīntiān 才|cái 去|qù 图书馆|túshūguǎn',es:'No voy a la biblioteca hasta hoy.',otras:['今天我才去图书馆']},
+  {w:'我们|wǒmen 十一点|shíyī_diǎn 才|cái 吃饭|chī_fàn',es:'No comemos hasta las once.',otras:['十一点我们才吃饭']},
+  {w:"王朋和李友|Wáng_Péng_hé_Lǐ_Yǒu 晚上|wǎnshang 十二点|shí'èr_diǎn 才|cái 回家|huí_jiā",es:'Wang Peng y Li You no volvieron a casa hasta las doce de la noche.',sobra:'没有|méiyǒu',otras:['晚上十二点王朋和李友才回家','晚上王朋和李友十二点才回家']}]},
+{id:'haishi',tema:5,clave:[],titulo:'¿Esto o lo otro?',forma:['quién','opción A','还是','opción B'],
+ porque:'还是 es la «o» de las preguntas. Con 还是 no se pone 吗 al final.',
+ frases:[
+  {w:'你|nǐ 喜欢|xǐhuān 茶|chá 还是|háishi 咖啡|kāfēi',fin:'？',es:'¿Te gusta el té o el café?',sobra:'吗|ma',otras:['你喜欢咖啡还是茶']},
+  {w:'你|nǐ 喝茶|hē_chá 还是|háishi 喝咖啡|hē_kāfēi',fin:'？',es:'¿Tomas té o café?',sobra:'吗|ma',otras:['你喝咖啡还是喝茶']},
+  {w:'你|nǐ 今天|jīntiān 去|qù 还是|háishi 明天|míngtiān 去|qù',fin:'？',es:'¿Vas hoy o mañana?',otras:['你明天去还是今天去']}]},
+{id:'ba',tema:5,clave:['吧'],titulo:'Proponer algo',forma:['quién','verbo','qué','吧'],
+ porque:'吧 al final convierte la frase en una propuesta: «¿y si…?», «venga, vamos a…».',
+ frases:[
+  {w:'我们|wǒmen 喝|hē 咖啡|kāfēi 吧|ba',es:'Vamos a tomar un café.'},
+  {w:'我们|wǒmen 去|qù 你家|nǐ_jiā 玩儿|wánr 吧|ba',es:'Vamos a tu casa a pasar el rato.'},
+  {w:'那|nà 给|gěi 我|wǒ 一|yì 杯|bēi 水|shuǐ 吧|ba',es:'Entonces dame un vaso de agua.'}]},
+{id:'contar',tema:5,clave:['杯','瓶'],titulo:'Contar cosas',forma:['número','clasificador','cosa'],
+ porque:'Entre el número y la cosa siempre va un clasificador: 杯 para vasos y tazas, 瓶 para botellas. «Dos cosas» se dice con 两, no con 二.',
+ frases:[
+  {w:'请|qǐng 给|gěi 我|wǒ 一|yì 杯|bēi 水|shuǐ',es:'Por favor, dame un vaso de agua.',sobra:'瓶|píng'},
+  {w:'给|gěi 我|wǒ 一|yì 瓶|píng 可乐|kělè',es:'Dame una botella de refresco de cola.',sobra:'杯|bēi'},
+  {w:'我|wǒ 要|yào 两|liǎng 杯|bēi 茶|chá',es:'Quiero dos tazas de té.',sobra:'二|èr'}]},
+{id:'querer',tema:5,clave:['可以','想'],titulo:'Querer y poder',forma:['quién','想 / 可以','verbo','qué'],
+ porque:'想 (querer) y 可以 (poder) van delante del verbo, igual que en español.',
+ frases:[
+  {w:'我|wǒ 想|xiǎng 回家|huí_jiā',es:'Quiero volver a casa.'},
+  {w:'你|nǐ 想|xiǎng 喝|hē 咖啡|kāfēi 吗|ma',fin:'？',es:'¿Quieres beber café?'},
+  {w:'我|wǒ 可以|kěyǐ 和|hé 你|nǐ 跳舞|tiào_wǔ 吗|ma',fin:'？',es:'¿Puedo bailar contigo?',ojo:{'你可以和我跳舞吗':'Así preguntas «¿puedes bailar conmigo?». Quien pide permiso eres tú: empieza por 我.'}}]},
+
+{id:'gei',tema:6,clave:['给','打电话'],titulo:'Hacer algo a alguien',forma:['quién','给','a quién','acción'],
+ porque:'La persona va delante de la acción, con 给. Si hay 要 o 可以, van antes de 给.',
+ frases:[
+  {w:'我|wǒ 给|gěi 他|tā 打电话|dǎ_diànhuà',es:'Le llamo por teléfono (yo a él).',otras:['我打电话给他'],ojo:{'他给我打电话':'Así es él quien te llama a ti.','他打电话给我':'Así es él quien te llama a ti.'}},
+  {w:'你|nǐ 可以|kěyǐ 给|gěi 我|wǒ 打电话|dǎ_diànhuà 吗|ma',fin:'？',es:'¿Me puedes llamar por teléfono?',otras:['你可以打电话给我吗'],ojo:{'我可以给你打电话吗':'Así preguntas «¿te puedo llamar?».','我可以打电话给你吗':'Así preguntas «¿te puedo llamar?».'}},
+  {w:'我|wǒ 明天|míngtiān 要|yào 给|gěi 学生|xuésheng 开会|kāi_huì',es:'Mañana voy a hacer una reunión para los estudiantes.',otras:['明天我要给学生开会'],ojo:{'我要明天给学生开会':'Para hablar de un plan, el momento (明天) va antes de 要.'}},
+  {w:'我|wǒ 明天|míngtiān 给|gěi 三位|sān_wèi 医生|yīshēng 打电话|dǎ_diànhuà',es:'Mañana llamaré por teléfono a tres médicos.',otras:['明天我给三位医生打电话','我明天打电话给三位医生','明天我打电话给三位医生']}]},
+{id:'yao',tema:6,clave:['要'],titulo:'Lo que vas a hacer',forma:['quién','cuándo','要','verbo'],
+ porque:'要 va delante del verbo y habla de un plan. Para decir que no, cambia 要 por 不: 不要 significa «no hagas».',
+ frases:[
+  {w:'今天下午|jīntiān_xiàwǔ 我|wǒ 要|yào 开会|kāi_huì',es:'Esta tarde tengo una reunión.',otras:['我今天下午要开会'],ojo:{'我要今天下午开会':'Para hablar de un plan, el momento (今天下午) va antes de 要.'}},
+  {w:'我|wǒ 下个星期|xià_ge_xīngqī 要|yào 考|kǎo 中文|Zhōngwén',es:'La semana que viene tengo examen de chino.',sobra:'试|shì',otras:['下个星期我要考中文'],ojo:{'我要下个星期考中文':'Para hablar de un plan, el momento (下个星期) va antes de 要.'},nota:'Con una asignatura se quita 试: se dice 考中文, no 考试中文.'},
+  {w:'我们|wǒmen 明天上午|míngtiān_shàngwǔ 不|bú 去|qù 同学家|tóngxué_jiā 练习|liànxí 中文|Zhōngwén',es:'Mañana por la mañana no vamos a casa del compañero a practicar chino.',sobra:'要|yào',otras:['明天上午我们不去同学家练习中文']}]},
+{id:'bie',tema:6,clave:['别'],titulo:'No hagas algo',forma:['别','verbo','qué'],
+ porque:'别 pide a alguien que no haga algo. 不 solo niega: 不去 es «no voy».',
+ frases:[
+  {w:'别|bié 去|qù 美国|Měiguó',es:'No vayas a Estados Unidos.',sobra:'不|bù'},
+  {w:'别|bié 说|shuō 英文|Yīngwén',es:'No hables inglés.',sobra:'不|bù'},
+  {w:'你|nǐ 现在|xiànzài 别|bié 回家|huí_jiā',es:'No vuelvas a casa ahora.',sobra:'不|bù',otras:['现在你别回家','你别现在回家']}]},
+{id:'dao',tema:6,clave:['到'],titulo:'Ir a un sitio',forma:['quién','到','lugar','去'],
+ porque:'El lugar va entre 到 y 去. Significa lo mismo que 去 + lugar.',
+ frases:[
+  {w:'我|wǒ 得|děi 到|dào 学校|xuéxiào 去|qù',es:'Tengo que ir a la escuela.'},
+  {w:'我们|wǒmen 到|dào 图书馆|túshūguǎn 去|qù 吧|ba',es:'Venga, vamos a la biblioteca.'},
+  {w:'四点半|sì_diǎn_bàn 我|wǒ 到|dào 您的|nín_de 办公室|bàngōngshì 去|qù',es:'A las cuatro y media voy a su oficina.',otras:['我四点半到您的办公室去']}]},
+{id:'dei',tema:6,clave:['得'],titulo:'Tener que hacer algo',forma:['quién','得','acción'],
+ porque:'得 (děi) va justo delante de la acción. «No hace falta» se dice 不用, no 不得.',
+ frases:[
+  {w:'我|wǒ 得|děi 准备|zhǔnbèi 考试|kǎo_shì',es:'Tengo que preparar el examen.'},
+  {w:'我|wǒ 现在|xiànzài 得|děi 回家|huí_jiā',es:'Ahora tengo que volver a casa.',otras:['现在我得回家','我得现在回家']},
+  {w:'好啊，|hǎo_a, 但是|dànshì 你|nǐ 得|děi 请|qǐng 我|wǒ 喝|hē 咖啡|kāfēi',es:'Vale, pero tienes que invitarme a un café.',ojo:{'好啊但是我得请你喝咖啡':'Así invitas tú. Aquí tiene que invitar la otra persona: 你得请我.'}}]},
+{id:'gen',tema:6,clave:['跟','见面','一起'],titulo:'Hacer algo con alguien',forma:['quién','跟','con quién','verbo'],
+ porque:'跟 + persona va antes del verbo: se dice 跟你见面, nunca 见面你. Con 一起 detrás de la persona remarcas «juntos».',
+ frases:[
+  {w:'我|wǒ 想|xiǎng 跟|gēn 你|nǐ 见面|jiàn_miàn',es:'Quiero quedar contigo.',ojo:{'你想跟我见面':'Así dices «quieres quedar conmigo».'}},
+  {w:'我|wǒ 跟|gēn 你|nǐ 一起|yìqǐ 去|qù',es:'Voy contigo (juntos).',ojo:{'你跟我一起去':'Así dices «tú vienes conmigo».'}},
+  {w:'跟|gēn 我|wǒ 练习|liànxí 说|shuō 中文|Zhōngwén',es:'Practica hablar chino conmigo.',otras:['练习跟我说中文']},
+  {w:'我|wǒ 什么时候|shénme_shíhou 跟|gēn 你|nǐ 见面|jiàn_miàn',fin:'？',es:'¿Cuándo quedo contigo?',otras:['什么时候我跟你见面','我跟你什么时候见面'],ojo:{'你什么时候跟我见面':'Así preguntas «¿cuándo quedas tú conmigo?».'}}]},
+{id:'yaoshi',tema:6,clave:['要是','方便'],titulo:'Si pasa algo…',forma:['要是','condición','resultado'],
+ porque:'要是 abre la condición («si…») y después va lo que harás. En el examen ponlo al principio, como en tus apuntes.',
+ frases:[
+  {w:'要是|yàoshi 你|nǐ 方便，|fāngbiàn, 我|wǒ 和|hé 你|nǐ 一起|yìqǐ 去|qù',es:'Si te viene bien, vamos juntos.',otras:['你要是方便我和你一起去','要是你方便你和我一起去','你要是方便你和我一起去']},
+  {w:'要是|yàoshi 您|nín 方便，|fāngbiàn, 我|wǒ 到|dào 您的办公室|nín_de_bàngōngshì 去|qù',es:'Si le viene bien, voy a su oficina.',otras:['您要是方便我到您的办公室去']},
+  {w:'要是|yàoshi 王朋|Wáng_Péng 下个星期|xià_ge_xīngqī 有时间，|yǒu_shíjiān, 我|wǒ 想|xiǎng 跟|gēn 他|tā 喝咖啡|hē_kāfēi',es:'Si Wang Peng tiene tiempo la semana que viene, quiero tomar un café con él.',otras:['要是下个星期王朋有时间我想跟他喝咖啡','王朋要是下个星期有时间我想跟他喝咖啡','王朋下个星期要是有时间我想跟他喝咖啡','下个星期要是王朋有时间我想跟他喝咖啡','下个星期王朋要是有时间我想跟他喝咖啡']}]},
+{id:'yihou',tema:6,clave:['以后'],titulo:'Después de…',forma:['momento o acción','以后','qué pasa'],
+ porque:'以后 va detrás, al revés que en español: 四点以后 es «después de las cuatro». Con 才 significa «no… hasta después de…».',
+ frases:[
+  {w:'考试|kǎo_shì 以后|yǐhòu 我|wǒ 去|qù 喝|hē 茶|chá',es:'Después del examen voy a tomar té.',otras:['我考试以后去喝茶']},
+  {w:'我|wǒ 回来|huí_lai 以后|yǐhòu 给|gěi 你|nǐ 打电话|dǎ_diànhuà',es:'Cuando vuelva, te llamo.',otras:['回来以后我给你打电话','我回来以后打电话给你','回来以后我打电话给你'],ojo:{'你回来以后给我打电话':'Así dices «cuando vuelvas, llámame».'}},
+  {w:'明天|míngtiān 四点|sì_diǎn 以后|yǐhòu 才|cái 有空儿|yǒu_kòngr',es:'Mañana no tengo tiempo hasta después de las cuatro.',sobra:'没有|méiyǒu'}]},
+{id:'bang',tema:6,clave:['帮'],titulo:'Ayudar a alguien',forma:['quién','帮','a quién','acción'],
+ porque:'La persona a la que ayudas va justo detrás de 帮, y después va la acción.',
+ frases:[
+  {w:'你|nǐ 帮|bāng 我|wǒ 准备|zhǔnbèi 一下|yí_xià',es:'Ayúdame a prepararlo un momento.',ojo:{'我帮你准备一下':'Así eres tú quien ayuda.'}},
+  {w:'我|wǒ 帮|bāng 你|nǐ 练习|liànxí 中文|Zhōngwén',es:'Te ayudo a practicar chino.',ojo:{'你帮我练习中文':'Así es la otra persona quien te ayuda a ti.'}},
+  {w:'你|nǐ 可以|kěyǐ 帮|bāng 我|wǒ 准备|zhǔnbèi 考试|kǎo_shì 吗|ma',fin:'？',es:'¿Me puedes ayudar a preparar el examen?',ojo:{'我可以帮你准备考试吗':'Así preguntas si puedes ayudar tú.'}}]},
+{id:'qing',tema:6,clave:[],titulo:'Invitar a alguien',forma:['quién','请','a quién','verbo'],
+ porque:'Delante de una persona, 请 es «invitar»: quién invita + 请 + a quién + a qué.',
+ frases:[
+  {w:"今天晚上|jīntiān_wǎnshang 白英爱|Bái_Yīng'ài 请|qǐng 我|wǒ 吃饭|chī_fàn",es:"Esta noche Bai Ying'ai me invita a cenar.",otras:['白英爱今天晚上请我吃饭','白英爱请我今天晚上吃饭'],ojo:{'今天晚上我请白英爱吃饭':"Así invitas tú a Bai Ying'ai.",'我今天晚上请白英爱吃饭':"Así invitas tú a Bai Ying'ai."}},
+  {w:'我们|wǒmen 今天晚上|jīntiān_wǎnshang 要|yào 请|qǐng 朋友|péngyou 喝|hē 咖啡|kāfēi',es:'Esta noche vamos a invitar a unos amigos a tomar café.',otras:['今天晚上我们要请朋友喝咖啡','我们要请朋友今天晚上喝咖啡'],ojo:{'我们要今天晚上请朋友喝咖啡':'Para hablar de un plan, el momento (今天晚上) va antes de 要.','朋友今天晚上要请我们喝咖啡':'Así son los amigos quienes os invitan.','今天晚上朋友要请我们喝咖啡':'Así son los amigos quienes os invitan.'}},
+  {w:'她|tā 请|qǐng 王朋|Wáng_Péng 喝茶，|hē_chá, 王朋|Wáng_Péng 喝|hē 了|le 两|liǎng 杯|bēi',es:'Ella invitó a Wang Peng a té y él bebió dos tazas.'}]},
+{id:'ji',tema:6,clave:['几','节','位'],titulo:'Cuántos y unos cuantos',forma:['几','clasificador','cosa'],
+ porque:'几 siempre lleva un clasificador detrás: 个 en general, 节 para clases, 位 para personas. En una pregunta es «¿cuántos?»; si no, «unos cuantos».',
+ frases:[
+  {w:'我|wǒ 想|xiǎng 问|wèn 您|nín 几|jǐ 个|ge 问题|wèntí',es:'Quiero hacerle unas cuantas preguntas.',ojo:{'您想问我几个问题':'Así es la otra persona quien te pregunta a ti.'}},
+  {w:'今天|jīntiān 我|wǒ 有|yǒu 几|jǐ 个|ge 考试|kǎoshì',es:'Hoy tengo unos cuantos exámenes.',otras:['我今天有几个考试']},
+  {w:'你|nǐ 明天|míngtiān 有|yǒu 几|jǐ 节|jié 课|kè',fin:'？',es:'¿Cuántas clases tienes mañana?',sobra:'个|ge',otras:['明天你有几节课'],nota:'El clasificador de las clases es 节.'}]},
+{id:'tiempo',tema:6,clave:['下午','上午','下个'],titulo:'Decir cuándo',forma:['cuándo','quién','verbo','qué'],
+ porque:'El momento va antes del verbo, delante o detrás de la persona, nunca al final. Si hay varios, de mayor a menor: semana, día, parte del día, hora.',
+ frases:[
+  {w:'明年|míngnián 我|wǒ 要|yào 去|qù 中国|Zhōngguó',es:'El año que viene voy a ir a China.',otras:['我明年要去中国'],ojo:{'我要明年去中国':'Para hablar de un plan, el momento (明年) va antes de 要.'}},
+  {w:'您|nín 今天|jīntiān 下午|xiàwǔ 有|yǒu 时间|shíjiān 吗|ma',fin:'？',es:'¿Tiene usted tiempo esta tarde?',otras:['今天下午您有时间吗','今天您下午有时间吗']},
+  {w:'明天|míngtiān 上午|shàngwǔ 我|wǒ 有|yǒu 两|liǎng 节|jié 课|kè',es:'Mañana por la mañana tengo dos clases.',otras:['我明天上午有两节课','明天我上午有两节课']},
+  {w:'下个星期三|xià_ge_xīngqīsān 晚上|wǎnshang 我|wǒ 有空儿|yǒu_kòngr',es:'El miércoles de la semana que viene por la noche tengo tiempo.',otras:['我下个星期三晚上有空儿','下个星期三我晚上有空儿']}]},
+{id:'pero',tema:6,clave:['可是','但是'],titulo:'Decir «pero»',forma:['frase 1','可是 / 但是','frase 2'],
+ porque:'可是 y 但是 significan «pero» y abren la segunda parte. 但是 es un poco más formal.',
+ frases:[
+  {w:'我|wǒ 想|xiǎng 去，|qù, 可是|kěshì 我|wǒ 没有|méiyǒu 时间|shíjiān',es:'Quiero ir, pero no tengo tiempo.'},
+  {w:'我|wǒ 喜欢|xǐhuān 喝茶，|hē_chá, 可是|kěshì 他|tā 喜欢|xǐhuān 喝咖啡|hē_kāfēi',es:'A mí me gusta tomar té, pero a él le gusta tomar café.',otras:['他喜欢喝咖啡可是我喜欢喝茶']},
+  {w:'我|wǒ 想|xiǎng 回家，|huí_jiā, 但是|dànshì 现在|xiànzài 才|cái 七点半|qī_diǎn_bàn',es:'Quiero volver a casa, pero solo son las siete y media.',otras:['我现在想回家但是才七点半','现在我想回家但是才七点半'],nota:'Aquí 才 delante de la hora significa «solo»: todavía es pronto.'}]},
+{id:'preguntar',tema:6,clave:['哪'],titulo:'Preguntar cuándo, dónde y quién',forma:['quién','什么时候 / 哪儿','verbo'],
+ porque:'En español la pregunta empieza por «cuándo» o «dónde». En chino esa palabra va donde iría la respuesta.',
+ frases:[
+  {w:'您|nín 什么时候|shénme_shíhou 有空儿|yǒu_kòngr',fin:'？',es:'¿Cuándo tiene usted tiempo libre?',otras:['什么时候您有空儿']},
+  {w:'你|nǐ 什么时候|shénme_shíhou 回去|huí_qu',fin:'？',es:'¿Cuándo vuelves allí?',otras:['什么时候你回去']},
+  {w:'你|nǐ 在|zài 哪儿|nǎr 工作|gōngzuò',fin:'？',es:'¿Dónde trabajas?'},
+  {w:'您|nín 是|shì 哪|nǎ 位|wèi',fin:'？',es:'¿Quién es usted? (con respeto)'}]},
+{id:'adverbios',tema:6,clave:['就'],titulo:'También, todos, justamente',forma:['quién','也 / 都 / 就','verbo'],
+ porque:'也 (también), 都 (todos) y 就 (justamente) van detrás de la persona y delante del verbo.',
+ frases:[
+  {w:'我们|wǒmen 都|dōu 是|shì 学生|xuésheng',es:'Todos somos estudiantes.'},
+  {w:'我|wǒ 就|jiù 是|shì 常老师|Cháng_lǎoshī',es:'Yo soy justamente la profesora Chang.',otras:['常老师就是我']},
+  {w:'认识|rènshi 你们|nǐmen 我|wǒ 也|yě 很|hěn 高兴|gāoxìng',es:'Yo también estoy encantado/a de conoceros.',otras:['我认识你们也很高兴','我也很高兴认识你们']}]}
+];
+
+// ---------- 5. Hacer frases ----------
+const FR_TANDA=10;
+function sinSignos(s){return s.replace(/[，。？！、\s]/g,'');}
+function frPieza(t){const [hz,py]=t.split('|');return {hz,py:py.replace(/_/g,' ')};}
+// Con los datos de arriba se prepara cada frase completa: caracteres, pinyin y órdenes que valen.
+const FRASES=FORMAS.flatMap(forma=>forma.frases.map(s=>{
+  const piezas=s.w.split(' ').map(frPieza),fin=s.fin||'。';
+  const zh=piezas.map(p=>p.hz).join('')+fin,py=piezas.map(p=>p.py).join(' ');
+  return {forma,es:s.es,ojo:s.ojo||{},nota:s.nota||'',piezas,trampa:s.sobra?frPieza(s.sobra):null,zh,
+    py:py[0].toUpperCase()+py.slice(1)+(fin==='？'?'?':'.'),valen:[sinSignos(zh),...(s.otras||[])]};
+}));
+let frTanda=null;    // tanda en marcha (null = lista de formas)
+let frVer=null;      // frase en pantalla
+let frFija=false;    // true si practicas una sola forma: se enseña siempre
+function frClave(s){return 'f:'+s.zh;}
+function frGrupos(){return reparte(FRASES.filter(s=>s.forma.tema===currentTheme),frClave);}
+function frElige(){const g=frGrupos();return [...primeroLoFlojo(g.toca,frClave),...simShuffle(g.nuevas)].slice(0,FR_TANDA);}
+// Frases que usan alguna de estas palabras (para practicar las que has fallado en las tarjetas)
+function frConPalabras(palabras){
+  if(!palabras.length)return [];
+  const tema=Math.max(...palabras.map(w=>w.theme)),hz=palabras.map(w=>w.hz.replace(/[()（）]/g,''));
+  const usa=p=>hz.some(h=>sinSignos(p.hz)===h||(h.length>1&&p.hz.includes(h)));
+  return simShuffle(FRASES.filter(s=>s.forma.tema<=tema&&s.piezas.some(usa))).slice(0,8);
+}
+function formaPiezas(f){return f.forma.map(p=>`<span${/[一-鿿]/.test(p)?' class="fija" lang="zh-Hans"':''}>${escapeHTML(p)}</span>`).join('');}
+function frEntra(){if(frTanda&&!frVer)frTanda=null;renderFrases();}
+function renderFrases(){if(!frTanda)frInicio();else if(frVer)frPinta();else frResumen();enTanda();}
+function frInicio(){
+  const g=frGrupos(),tanda=frElige(),formas=FORMAS.filter(f=>f.tema===currentTheme);
+  document.getElementById('fr-box').innerHTML=`<div class="card">
+      <h2>Tus frases · Tema ${currentTheme}</h2>
+      <div class="cifras">${cifrasHTML(g)}</div>
+      <button class="action-btn primary ancho" type="button" onclick="frEmpieza(frElige())"${tanda.length?'':' disabled'}>${tanda.length?`Practicar mezclado · ${cuantas(tanda.length,'frase','frases')}`:'Nada pendiente'}</button>
+      ${g.fallo.length?`<div class="action-row"><button class="action-btn" type="button" onclick="frEmpieza(simShuffle(frGrupos().fallo))">Solo las que fallo (${g.fallo.length})</button></div>`:''}
+      <p class="muted small" style="margin:10px 0 0">${tanda.length?'Lees la frase en español y la montas en chino. Las que falles vuelven a salir, igual que las tarjetas.':`Hoy no te toca ninguna. La próxima vuelve ${memProxima(g.todas.map(frClave))}. Puedes practicar cualquier forma de la lista.`}</p>
+    </div>`+formas.map(f=>{
+      const suyas=FRASES.filter(s=>s.forma===f),ej=suyas[0],sabe=suyas.filter(s=>memSabe(frClave(s))).length;
+      return `<article class="card forma-card"><h3 class="story-title">${escapeHTML(f.titulo)}</h3><div class="forma">${formaPiezas(f)}</div><p class="small" style="margin:0">${escapeHTML(f.porque)}</p>${filaRepaso(ej.zh,ej.py,ej.es)}<div class="forma-pie"><span class="muted small">Te sabes ${sabe} de ${suyas.length}</span><button class="action-btn" type="button" onclick="frForma('${f.id}')">Practicar esta forma</button></div></article>`;
+    }).join('');
+}
+function frForma(id){frEmpieza(FRASES.filter(s=>s.forma.id===id),true);}
+function frEmpieza(lista,fija=false){
+  if(!lista.length)return;
+  if(!isSectionAvailable('frases'))selectTheme(lista[0].forma.tema);   // en los temas 1 a 4 no hay frases
+  frTanda=tandaNueva(lista);frFija=fija;frPrepara();
+  if(currentSection!=='frases')navigateById('frases');else{renderFrases();window.scrollTo({top:0});}
+}
+function frPrepara(){
+  if(!frTanda.cola.length){frVer=null;return;}
+  const x=frTanda.cola[0],s=x.it,piezas=[...s.piezas,...(s.trampa?[s.trampa]:[])];
+  let opciones=piezas;
+  for(let i=0;i<20&&(i===0||s.valen.includes(sinSignos(opciones.map(p=>p.hz).join(''))));i++)opciones=simShuffle(piezas);   // que no salga ya ordenada
+  frVer={s,opciones,elegidas:[],corregida:false,pista:false,estado:tandaEstado(x,frClave(s))};
+}
+function frPinta(){
+  const v=frVer,s=v.s;
+  document.getElementById('fr-box').innerHTML=`<div class="tanda-head"><strong id="fr-quedan"></strong><span class="tanda-info muted small" id="fr-vuelven"></span><button class="small-btn" type="button" onclick="frSalir()">Salir</button></div>
+    <div class="progress-track"><div class="progress-fill" id="fr-barra"></div></div>
+    <div class="card${state.frPinyin?' con-pinyin':''}" id="fr-card">
+      <div class="kicker">${v.estado}</div>
+      <div class="fr-es">${escapeHTML(s.es)}</div>
+      <div class="forma${frFija||v.pista?'':' hidden'}" id="fr-forma">${formaPiezas(s.forma)}</div>
+      <div class="fr-respuesta" id="fr-respuesta" aria-live="polite"></div>
+      <div id="fr-jugar">
+        <div class="fr-chips" id="fr-chips">${v.opciones.map((p,i)=>`<button class="sim-chip fr-chip" type="button" data-i="${i}" lang="zh-Hans" onclick="frPon(${i})"><span class="fr-n" aria-hidden="true">${i+1}</span>${escapeHTML(p.hz)}<small>${escapeHTML(p.py)}</small></button>`).join('')}</div>
+        ${s.trampa?'<p class="small" style="margin:0 0 12px"><strong>Ojo:</strong> sobra una palabra.</p>':''}
+        <div class="tanda-botones"><button class="action-btn ghost" type="button" onclick="frCorrige(false,true)">No lo sé</button><button class="action-btn primary" id="fr-comprobar" type="button" onclick="frComprueba()" disabled>Comprobar</button></div>
+        <div class="action-row">${frFija?'':'<button class="small-btn" type="button" onclick="frPista()">Pista: ver la forma</button>'}<button class="small-btn" id="fr-pinyin" type="button" onclick="frPinyin()">${state.frPinyin?'Ocultar pinyin':'Ver pinyin'}</button></div>
+        <p class="muted small teclas">Teclado: 1–${v.opciones.length} elige palabra · Retroceso borra · Intro comprueba</p>
+      </div>
+      <div class="fr-solucion hidden" id="fr-solucion" aria-live="polite"></div>
+    </div>`;
+  tandaCabecera(frTanda,'fr-quedan','fr-vuelven','fr-barra');
+  frDibuja();
+}
+function frLista(){return !!frVer&&!frVer.corregida&&frVer.elegidas.length>=frVer.s.piezas.length;}
+function frDibuja(){      // actualiza las palabras elegidas sin rehacer la pantalla
+  const v=frVer;
+  document.getElementById('fr-respuesta').innerHTML=v.elegidas.length?v.elegidas.map((i,n)=>`<button class="sim-chip fr-chip" type="button" lang="zh-Hans" aria-label="Quitar ${escapeHTML(v.opciones[i].hz)}" onclick="frQuita(${n})">${escapeHTML(v.opciones[i].hz)}<small>${escapeHTML(v.opciones[i].py)}</small></button>`).join(''):'<span class="muted small">Pulsa las palabras en orden. Si te equivocas, pulsa aquí la palabra para quitarla.</span>';
+  document.querySelectorAll('#fr-chips .fr-chip').forEach(b=>{const usada=v.elegidas.includes(Number(b.dataset.i));b.classList.toggle('usada',usada);b.setAttribute('aria-disabled',String(usada));});
+  document.getElementById('fr-comprobar').disabled=!frLista();
+}
+function frPon(i){const v=frVer;if(!v||v.corregida||!v.opciones[i]||v.elegidas.includes(i))return;v.elegidas.push(i);frDibuja();}
+function frQuita(n){const v=frVer;if(!v||v.corregida)return;v.elegidas.splice(n,1);frDibuja();}
+function frPista(){frVer.pista=true;document.getElementById('fr-forma').classList.remove('hidden');}
+function frPinyin(){state.frPinyin=!state.frPinyin;saveState();document.getElementById('fr-card').classList.toggle('con-pinyin',state.frPinyin);document.getElementById('fr-pinyin').textContent=state.frPinyin?'Ocultar pinyin':'Ver pinyin';}
+function frComprueba(){if(frLista())frCorrige(frVer.s.valen.includes(sinSignos(frVer.elegidas.map(i=>frVer.opciones[i].hz).join(''))));}
+function frCorrige(ok,noLoSe=false){
+  const v=frVer;if(!v||v.corregida)return;
+  const s=v.s,usadas=v.elegidas.map(i=>v.opciones[i]),montada=sinSignos(usadas.map(p=>p.hz).join(''));
+  v.corregida=true;
+  tandaResponde(frTanda,frClave(s),ok);
+  if(ok)state.correctAnswers=(state.correctAnswers||0)+1;
+  saveState();updateDashboard();
+  // Por qué está mal: primero el aviso concreto; si no hay, la palabra que sobraba.
+  const motivo=ok?(montada===s.valen[0]?'':'También vale así. Lo más habitual es:')
+    :noLoSe?'':s.ojo[montada]||(s.trampa&&usadas.includes(s.trampa)?`Aquí sobra «${s.trampa.hz}».`:'');
+  document.getElementById('fr-jugar').classList.add('hidden');
+  document.querySelectorAll('#fr-respuesta .fr-chip').forEach(b=>{b.disabled=true;b.style.opacity=1;});
+  document.getElementById('fr-respuesta').classList.toggle('hidden',noLoSe);
+  const sol=document.getElementById('fr-solucion');sol.classList.remove('hidden');
+  sol.innerHTML=`<div class="feedback ${ok?'good':noLoSe?'neutra':'bad'}"><strong>${ok?'✓ ¡Bien!':noLoSe?'Se dice así:':'✗ Así no.'}</strong> ${escapeHTML(motivo)}</div>
+    <p class="fr-modelo" lang="zh-Hans">${zhTappable(s.zh)}</p><p class="fr-py-modelo">${escapeHTML(s.py)}</p>
+    <div class="action-row"><button class="small-btn" type="button" onclick="speak('${simJs(s.zh)}')">🔊 Escuchar</button><button class="small-btn" type="button" onclick="frLento('${simJs(s.zh)}')">🐢 Lento</button></div>
+    <div class="forma" style="margin:14px 0 0">${formaPiezas(s.forma)}</div><p class="small">${escapeHTML(s.forma.porque)}${s.nota?` ${escapeHTML(s.nota)}`:''}</p>
+    ${ok?'':'<p class="muted small">Esta frase vuelve a salir dentro de poco y también mañana.</p>'}
+    <div class="fr-pie"><button class="action-btn primary ancho" id="fr-sigue" type="button" onclick="frSigue()">${frTanda.cola.length?'Siguiente frase →':'Ver resultado'}</button></div>`;
+  tandaCabecera(frTanda,'fr-quedan','fr-vuelven','fr-barra');
+  document.getElementById('fr-sigue').focus({preventScroll:true});
+  if(matchMedia('(max-width: 850px)').matches)document.querySelector('.fr-es').scrollIntoView();   // en el móvil sube para que se vea la solución
+  speak(s.zh);
+}
+function frLento(t){window.__audioRate=.5;try{speak(t);}finally{window.__audioRate=1;}}
+function frSigue(){frPrepara();renderFrases();window.scrollTo({top:0});}
+function frSalir(){frTanda=null;frVer=null;renderFrases();window.scrollTo({top:0});}
+function frResumen(){
+  const t=frTanda,n=t.falladas.length,mas=frElige().length;
+  document.getElementById('fr-box').innerHTML=`<div class="card">
+    <h2>Tanda terminada</h2>
+    <p style="margin:0">${cuantas(t.total,'frase','frases')}: ${t.primera} a la primera${n?` y ${cuantas(n,'fallada','falladas')}`:''}.</p>
+    ${n?`<p class="muted small" style="margin:14px 0 0">Las que has fallado vuelven mañana:</p><div class="falladas">${t.falladas.map(s=>filaRepaso(s.zh,s.py,s.es)).join('')}</div>`:'<p class="muted small">No has fallado ninguna.</p>'}
+    ${mas?`<button class="action-btn primary ancho" type="button" onclick="frEmpieza(frElige())">Siguiente tanda · ${cuantas(mas,'frase','frases')}</button>`:''}
+    <div class="action-row">${n?'<button class="action-btn" type="button" onclick="frEmpieza(simShuffle(frTanda.falladas))">Repetir las falladas</button>':''}<button class="action-btn ghost" type="button" onclick="frSalir()">Ver todas las formas</button></div></div>`;
+}
+function frHoy(){frEmpieza(primeroLoFlojo(FRASES.filter(s=>memToca(frClave(s))),frClave).slice(0,FR_TANDA));}
+
+// ---------- 6. Inicio y teclado ----------
+function renderHoy(){
+  const caja=document.getElementById('home-hoy');if(!caja)return;
+  const palabras=GLOBAL_VOCAB.filter(w=>memToca(flClave(w))).length,frases=FRASES.filter(s=>memToca(frClave(s))).length;
+  const pend=[palabras&&cuantas(palabras,'palabra','palabras'),frases&&cuantas(frases,'frase','frases')].filter(Boolean);
+  const nuevas=getVocab().filter(w=>!ficha(`${currentTheme}-${w.num}`)).length;
+  const una=palabras+frases===1;
+  const texto=pend.length?`Te ${una?'toca':'tocan'} ${pend.join(' y ')} que ya habías visto. ${una?'Si la repasas hoy, no se te olvida.':'Si las repasas hoy, no se te olvidan.'}`
+    :nuevas?`No tienes repasos pendientes. Te ${nuevas===1?'queda 1 palabra':`quedan ${nuevas} palabras`} sin ver del tema ${currentTheme}.`
+    :`Has visto todas las palabras del tema ${currentTheme} y hoy no te toca repasar.`;
+  // El primer botón es el principal: antes repasar lo pendiente que aprender cosas nuevas.
+  const botones=[palabras&&['flHoy()','Repasar palabras'],frases&&['frHoy()','Repasar frases'],
+    !palabras&&nuevas&&['flNuevas()','Aprender palabras nuevas'],!frases&&isSectionAvailable('frases')&&["navigateById('frases')",'Hacer frases']].filter(Boolean);
+  caja.innerHTML=`<h2>Para hoy</h2><p class="muted small" style="margin:0">${texto}</p>${botones.length?`<div class="action-row">${botones.map(([accion,nombre],n)=>`<button class="action-btn${n?'':' primary'}" type="button" onclick="${accion}">${nombre}</button>`).join('')}</div>`:''}`;
+}
+document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+  const boton=e.target.closest&&e.target.closest('button'),intro=e.key==='Enter'||e.key===' ';
+  if(currentSection==='flash'&&flTanda&&flTanda.cola.length){
+    if(intro&&!boton){e.preventDefault();flipFlash();}
+    else if(e.key==='1')rateFlash(false);
+    else if(e.key==='2')rateFlash(true);
+    else if(e.key.toLowerCase()==='s')flOye();
+  }else if(currentSection==='frases'&&frVer&&!frVer.corregida){
+    if(/^[1-9]$/.test(e.key))frPon(Number(e.key)-1);
+    else if(e.key==='Backspace')frQuita(frVer.elegidas.length-1);
+    else if(e.key==='Enter'&&frLista()&&(!boton||boton.classList.contains('fr-chip'))){e.preventDefault();frComprueba();}
+  }
+});
 </script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "dc5290b18942478f8a872f9c227d5f15"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
