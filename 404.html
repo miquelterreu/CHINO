@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6F7F2">
+<title>Página no encontrada · Aprueba Chino</title>
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 24px; box-sizing: border-box; background: #F6F7F2; color: #172E29; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; }
+  .sello { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 22px; border-radius: 18px; background: #17694F; color: #fff; font-size: 38px; }
+  h1 { margin: 0 0 8px; font-size: 28px; line-height: 1.2; letter-spacing: -.03em; }
+  p { max-width: 400px; margin: 0 auto 24px; color: #5C6B63; }
+  a { display: inline-block; padding: 13px 24px; border-radius: 12px; background: #17694F; color: #fff; font-weight: 650; text-decoration: none; }
+  a:focus-visible { outline: 3px solid #17694F; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="sello" lang="zh-Hans" aria-hidden="true">学</div>
+  <h1>Esta página no existe</h1>
+  <p>Puede que la dirección tenga un error. Tu progreso está a salvo: vuelve al inicio y sigue donde estabas.</p>
+  <a id="inicio" href="/">Ir al inicio</a>
+</main>
+<script>
+// En la dirección de reserva (GitHub) la web no está en la raíz, sino en /CHINO/.
+if (location.hostname.endsWith('.github.io')) document.getElementById('inicio').href = '/CHINO/';
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Cloudflare Pages añade estas cabeceras a cada respuesta. GitHub Pages no lee este archivo.
+# X-Robots-Tag: pide a los buscadores que no enseñen nada de esta web.
+# Content-Security-Policy: la página solo puede cargar cosas de estos sitios y nadie la puede meter dentro de otra.
+/*
+  X-Robots-Tag: noindex
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
